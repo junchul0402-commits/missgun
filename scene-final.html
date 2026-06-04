@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>최종 지목 — 사라진 총기, 숨겨진 진실</title>
+<style>
+/* ============================================================
+   Scene FINAL · 최종 지목 + 엔딩 6종
+   설계서: design/locations/final-spec.md
+   ============================================================ */
+:root{
+  --bg-0:#040608; --bg-1:#0a1014;
+  --ink-dim:#4a5560; --ink:#8a98a4; --ink-hi:#d6e0e6;
+  --cyan-glow:#b8d4e0; --cyan-deep:#4a6a78;
+  --red-rec:#ff2a3a; --red-end:#991B1B; --red-hidden:#7F1D1D;
+  --amber:#c89a5a; --green-exit:#3ddc77;
+  --gray-end:#6B7280; --black-end:#111827;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+*, *::before, *::after { cursor: none !important; }
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  background:#000;color:var(--ink);
+  font-family:"Consolas","Courier New","D2Coding","Apple SD Gothic Neo","Malgun Gothic",monospace;
+  user-select:none;-webkit-font-smoothing:antialiased;line-height:1.45;
+}
+
+/* ===== 공통 베이스 ===== */
+#scene-root{
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 50%, #0a1218 0%, #040608 60%, #000 100%);
+  z-index:1;
+}
+
+/* VHS */
+.scanlines{position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,0.018) 0,rgba(255,255,255,0.018) 1px,transparent 2px,transparent 3px);
+  mix-blend-mode:overlay;opacity:0.55}
+.vhs-noise{position:fixed;inset:-10%;z-index:51;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.6  0 0 0 0 0.5  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size:300px 300px;opacity:0.08;mix-blend-mode:screen;animation:noiseShift 0.18s steps(2) infinite}
+@keyframes noiseShift{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-3%)}}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:52;box-shadow:inset 0 0 240px 80px rgba(0,0,0,0.9)}
+
+/* 손전등/조준점 */
+#flashlight{position:fixed;left:50%;top:50%;width:480px;height:480px;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at center,rgba(220,235,245,0.16) 0%,rgba(160,200,225,0.08) 30%,rgba(0,0,0,0) 60%);
+  filter:blur(2px);z-index:40;mix-blend-mode:screen}
+#reticle{position:fixed;left:0;top:0;width:22px;height:22px;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:99999}
+#reticle::before,#reticle::after{content:"";position:absolute;background:var(--cyan-glow);box-shadow:0 0 6px var(--cyan-glow)}
+#reticle::before{left:50%;top:0;width:1px;height:100%;transform:translateX(-50%)}
+#reticle::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%)}
+
+/* HUD */
+.hud{position:fixed;z-index:100;color:var(--ink-hi);font-size:12px;letter-spacing:1.6px;
+  text-shadow:0 0 6px rgba(0,0,0,0.9)}
+.hud.tl{top:18px;left:22px}.hud.tr{top:18px;right:22px;text-align:right}
+.hud .label{color:var(--ink-dim);margin-right:6px}.hud .value{color:var(--cyan-glow)}
+.rec-dot{display:inline-block;width:9px;height:9px;background:var(--red-rec);
+  border-radius:50%;box-shadow:0 0 10px var(--red-rec);margin-right:8px;vertical-align:middle;
+  animation:rec-blink 1.1s steps(2,start) infinite}
+@keyframes rec-blink{50%{opacity:0}}
+
+/* ===== Stage 1 — 수첩 자동 정렬 (타임라인) ===== */
+.stage{
+  position:fixed;inset:0;z-index:20;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 40px;
+  opacity:0;transition:opacity .8s;
+}
+.stage.show{display:flex;opacity:1}
+
+.stage-title{
+  font-family:"Nanum Myeongjo","Batang",serif;
+  font-size:28px;letter-spacing:8px;color:var(--ink-hi);
+  text-shadow:0 0 20px rgba(184,212,224,0.25);
+  margin-bottom:8px;text-align:center;
+}
+.stage-sub{
+  font-size:11px;letter-spacing:6px;color:var(--ink-dim);
+  margin-bottom:50px;
+}
+
+/* Stage1 — 타임라인 카드 */
+.timeline-wrap{
+  position:relative;max-width:920px;width:100%;
+  display:flex;flex-direction:column;gap:14px;
+  max-height:55vh;overflow-y:auto;padding:8px 14px;
+}
+.tl-card{
+  display:grid;grid-template-columns:80px 1fr;gap:18px;
+  padding:14px 18px;
+  background:rgba(5,8,12,0.78);
+  border:1px solid rgba(184,212,224,0.15);
+  border-left:3px solid var(--cyan-glow);
+  opacity:0;transform:translateX(-20px);
+  transition:opacity .55s,transform .55s;
+}
+.tl-card.in{opacity:1;transform:translateX(0)}
+.tl-card .time{
+  font-family:"Consolas",monospace;
+  font-size:18px;letter-spacing:2px;color:var(--cyan-glow);
+  text-shadow:0 0 8px var(--cyan-glow);
+  display:flex;align-items:center;
+}
+.tl-card .body{font-size:13px;color:var(--ink-hi);line-height:1.7}
+.tl-card .body .id{
+  font-size:9px;color:var(--ink-dim);letter-spacing:2px;
+  display:block;margin-bottom:3px;
+}
+
+.stage-actions{
+  margin-top:32px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+}
+
+/* ===== Stage 2 — 지목 화면 ===== */
+.suspect-wrap{
+  position:relative;width:100%;max-width:1100px;
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;
+}
+.suspect-card{
+  background:rgba(5,8,12,0.85);
+  border:1px solid rgba(184,212,224,0.2);
+  padding:28px 24px;
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;
+  transition:all .25s;
+  min-height:420px;
+}
+.suspect-card:hover{
+  border-color:var(--cyan-glow);
+  box-shadow:0 0 28px rgba(184,212,224,0.45),0 0 60px rgba(184,212,224,0.15);
+  transform:translateY(-3px);
+}
+.suspect-card .silhouette{
+  width:120px;height:160px;
+  background:linear-gradient(180deg,#1a2228 0%,#0a0e12 100%);
+  border:1px solid rgba(184,212,224,0.3);
+  margin-bottom:20px;
+  position:relative;
+  overflow:hidden;
+}
+.suspect-card .silhouette::before{ /* 머리 */
+  content:"";position:absolute;left:50%;top:18px;transform:translateX(-50%);
+  width:50px;height:54px;
+  background:radial-gradient(ellipse at center top,#3a4450 0%,#1a2228 70%);
+  border-radius:50% 50% 42% 42%;
+}
+.suspect-card .silhouette::after{ /* 어깨/상체 */
+  content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:96px;height:88px;
+  background:linear-gradient(180deg,#3a4450 0%,#1a2228 80%);
+  border-radius:40% 40% 0 0;
+}
+/* 캐릭터별 미세 차이 (REF-07/08/09 분위기) */
+.suspect-card.ljc .silhouette{ border-color:rgba(184,212,224,0.5) }
+.suspect-card.ljc .silhouette::before{ background:radial-gradient(ellipse at center top,#3a4450 0%,#1a2228 70%) }
+.suspect-card.ljh .silhouette::before{
+  background:radial-gradient(ellipse at center top,#3a3a30 0%,#1a1810 70%);
+  /* 전투모 라인 */
+  box-shadow:inset 0 -10px 0 #2a2a20;
+}
+.suspect-card.kjw .silhouette::after{
+  background:linear-gradient(180deg,#4a5560 0%,#2a323a 80%);
+}
+
+.suspect-card .rank{
+  font-size:10px;color:var(--ink-dim);letter-spacing:4px;
+  margin-bottom:4px;
+}
+.suspect-card .name{
+  font-family:"Nanum Myeongjo","Batang",serif;
+  font-size:22px;color:var(--ink-hi);letter-spacing:4px;
+  margin-bottom:12px;
+}
+.suspect-card .role{
+  font-size:11px;color:var(--cyan-glow);letter-spacing:3px;
+  text-align:center;margin-bottom:18px;
+  padding:4px 10px;border:1px dashed rgba(184,212,224,0.3);
+}
+.suspect-card .sus-list{
+  font-size:11px;color:var(--ink);line-height:1.8;
+  text-align:left;flex:1;padding:0 4px;
+}
+.suspect-card .sus-list .item{
+  margin-bottom:6px;padding-left:14px;position:relative;
+}
+.suspect-card .sus-list .item::before{
+  content:"▸";position:absolute;left:0;color:var(--amber);
+}
+.suspect-card .pick-btn{
+  margin-top:18px;width:100%;
+  padding:12px;
+  background:rgba(5,8,12,0.6);
+  border:1px solid var(--ink-dim);
+  color:var(--ink-hi);
+  font-family:inherit;font-size:12px;letter-spacing:4px;
+  transition:all .15s;
+}
+.suspect-card .pick-btn:hover{
+  background:var(--cyan-glow);color:#060a0e;border-color:var(--cyan-glow);
+}
+
+/* ===== Confirmation Modal ===== */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.92);
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  position:relative;background:#0a1014;
+  border:1px solid rgba(184,212,224,0.3);
+  box-shadow:0 0 60px rgba(0,0,0,0.95);
+  max-width:520px;width:88%;padding:36px 32px;
+  text-align:center;
+}
+.modal h3{
+  font-family:"Nanum Myeongjo",serif;
+  font-size:20px;color:var(--ink-hi);letter-spacing:4px;
+  margin-bottom:14px;
+}
+.modal p{
+  font-size:13px;color:var(--ink);line-height:1.9;letter-spacing:1px;
+  margin-bottom:22px;
+}
+.modal .selected-name{color:var(--red-rec);font-weight:bold;text-shadow:0 0 8px rgba(255,42,58,0.5)}
+.modal-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+.btn{
+  background:rgba(5,8,12,0.7);color:var(--ink-hi);
+  border:1px solid var(--ink-dim);
+  padding:12px 22px;font-family:inherit;font-size:12px;letter-spacing:3px;
+  transition:all .15s;
+}
+.btn:hover{background:var(--cyan-glow);color:#060a0e;border-color:var(--cyan-glow);
+  box-shadow:0 0 18px rgba(184,212,224,0.5)}
+.btn.primary{border-color:var(--cyan-glow);color:var(--cyan-glow)}
+.btn.danger{border-color:#6b2a2a;color:#c08a8a}
+.btn.danger:hover{background:#6b2a2a;color:#fff;border-color:#6b2a2a;
+  box-shadow:0 0 18px rgba(255,0,0,0.45)}
+
+/* ===== Stage 3 — 엔딩 에필로그 ===== */
+#stage3{
+  background:#000;
+}
+#stage3 .ep-wrap{
+  max-width:720px;width:100%;
+  text-align:center;
+  padding:40px;
+}
+#stage3 .ep-title{
+  font-family:"Nanum Myeongjo",serif;
+  font-size:18px;letter-spacing:8px;
+  margin-bottom:6px;
+  opacity:0;transition:opacity 1.2s;
+}
+#stage3 .ep-id{
+  font-size:10px;letter-spacing:6px;color:var(--ink-dim);
+  margin-bottom:40px;
+  opacity:0;transition:opacity 1.2s .3s;
+}
+#stage3 .ep-body{
+  font-family:"Nanum Myeongjo",serif;
+  font-size:18px;line-height:2.2;letter-spacing:1.5px;
+  color:var(--ink-hi);
+  opacity:0;transition:opacity 1.4s .6s;
+  white-space:pre-line;
+}
+#stage3 .ep-body em{
+  color:var(--cyan-glow);font-style:italic;
+  text-shadow:0 0 8px rgba(184,212,224,0.4);
+}
+#stage3 .ep-final{
+  margin-top:50px;
+  font-size:14px;letter-spacing:6px;color:var(--ink-dim);
+  opacity:0;transition:opacity 1.6s 2s;
+}
+#stage3 .ep-actions{
+  margin-top:40px;
+  opacity:0;transition:opacity 1.2s 3s;
+}
+
+#stage3 .ep-scores{
+  margin-top:30px;text-align:center;
+  font-size:11px;letter-spacing:4px;color:var(--ink-dim);
+  opacity:0;transition:opacity 1.4s 2.4s;
+}
+#stage3 .ep-scores .sc{color:var(--cyan-glow);font-family:"Consolas",monospace;margin:0 6px}
+#stage3 .ep-scores .label{color:var(--ink-dim)}
+#stage3.in .ep-scores{opacity:1}
+
+#stage3.in .ep-title,
+#stage3.in .ep-id,
+#stage3.in .ep-body,
+#stage3.in .ep-final,
+#stage3.in .ep-actions{opacity:1}
+
+/* 엔딩별 색조 */
+#stage3.true-end .ep-title{color:var(--red-end);text-shadow:0 0 16px rgba(153,27,27,0.5)}
+#stage3.hidden-end .ep-title{color:var(--red-hidden);text-shadow:0 0 22px rgba(127,29,29,0.7)}
+#stage3.wrong-end .ep-title{color:var(--gray-end);text-shadow:0 0 12px rgba(107,114,128,0.5)}
+#stage3.hidden-end{background:linear-gradient(180deg,#000 0%,#0a0608 100%)}
+#stage3.true-end{background:linear-gradient(180deg,#000 0%,#080404 100%)}
+
+/* ===== 기타 ===== */
+.hint-bar{position:fixed;bottom:8px;left:0;right:0;text-align:center;
+  color:var(--ink-dim);font-size:10px;letter-spacing:3px;z-index:100;
+  text-shadow:0 0 6px rgba(0,0,0,0.95)}
+.key{display:inline-block;border:1px solid var(--ink-dim);padding:2px 6px;margin:0 4px;
+  color:var(--ink-hi);font-size:9px;background:rgba(5,8,12,0.5)}
+
+@media (max-width:820px){
+  .suspect-wrap{grid-template-columns:1fr;max-width:480px}
+  #reticle,#flashlight{display:none}
+  .hint-bar{display:none}
+}
+
+/* ===== Stage 1 — 매트릭스 미니게임 ===== */
+.matrix-intro{
+  max-width:760px;text-align:center;
+  font-size:13px;line-height:1.9;color:var(--ink-hi);letter-spacing:0.5px;
+  margin-bottom:24px;
+  padding:14px 22px;
+  background:rgba(184,212,224,0.05);
+  border-left:3px solid var(--cyan-glow);
+  border-right:1px solid rgba(184,212,224,0.18);
+}
+.matrix-wrap{
+  width:100%;max-width:960px;
+  margin-bottom:22px;
+  background:rgba(5,8,12,0.7);
+  border:1px solid rgba(184,212,224,0.18);
+  padding:18px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.7);
+}
+.matrix-grid{
+  display:grid;
+  grid-template-columns:130px repeat(4, 1fr);
+  gap:6px;
+}
+.m-corner{
+  background:transparent;
+}
+.m-col-h{
+  text-align:center;
+  font-family:"Consolas",monospace;
+  font-size:14px;letter-spacing:2px;color:var(--cyan-glow);
+  text-shadow:0 0 8px var(--cyan-glow);
+  padding:8px;
+  background:rgba(5,8,12,0.85);
+  border-bottom:2px solid var(--cyan-glow);
+}
+.m-row-h{
+  font-family:"Nanum Myeongjo","Batang",serif;
+  font-size:13px;letter-spacing:2px;color:var(--ink-hi);
+  padding:14px 10px;
+  background:rgba(5,8,12,0.85);
+  border-right:2px solid var(--cyan-glow);
+  display:flex;align-items:center;
+}
+.m-row-h .rank{
+  font-size:9px;color:var(--ink-dim);letter-spacing:3px;
+  display:block;margin-bottom:2px;
+  font-family:"Consolas",monospace;
+}
+.m-cell{
+  min-height:84px;
+  background:rgba(5,8,12,0.5);
+  border:1.5px dashed rgba(184,212,224,0.25);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  transition:all .2s;
+  padding:6px;text-align:center;
+  font-size:11px;line-height:1.45;color:var(--ink);
+}
+.m-cell:hover{
+  background:rgba(184,212,224,0.08);
+  border-color:var(--cyan-glow);
+}
+.m-cell.placed{
+  background:rgba(184,212,224,0.10);
+  border:1.5px solid rgba(184,212,224,0.6);
+  color:var(--ink-hi);
+  letter-spacing:0.5px;
+}
+.m-cell.placed:hover{
+  background:rgba(184,212,224,0.18);
+}
+.m-cell.correct{
+  background:rgba(120,220,180,0.16);
+  border:1.5px solid var(--green-exit);
+  box-shadow:0 0 14px rgba(61,220,119,0.45);
+  color:#dff5e6;
+  animation:cellCorrect .8s ease-out;
+}
+@keyframes cellCorrect{
+  0%{background:rgba(120,220,180,0.5)}
+  100%{background:rgba(120,220,180,0.16)}
+}
+.m-cell.wrong{
+  background:rgba(255,40,60,0.12);
+  border:1.5px solid var(--red-rec);
+  box-shadow:0 0 14px rgba(255,40,60,0.5);
+  animation:cellWrong .5s;
+}
+@keyframes cellWrong{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+.m-cell .x-btn{
+  position:absolute;top:2px;right:4px;
+  font-size:11px;color:var(--ink-dim);
+  background:transparent;border:none;
+  font-family:inherit;
+  padding:2px 4px;
+}
+.m-cell.placed .x-btn{color:var(--ink-hi)}
+.m-cell .x-btn:hover{color:var(--red-rec)}
+
+.card-pool-label{
+  margin-top:8px;font-size:11px;letter-spacing:5px;color:var(--ink-dim);
+}
+.card-pool{
+  width:100%;max-width:960px;
+  display:flex;flex-wrap:wrap;gap:10px;
+  padding:14px;margin-top:8px;
+  background:rgba(5,8,12,0.5);
+  border:1px dashed rgba(184,212,224,0.25);
+  min-height:100px;
+  justify-content:center;
+}
+.m-card{
+  background:rgba(184,212,224,0.08);
+  border:1.5px solid var(--ink-dim);
+  padding:10px 14px;
+  font-size:11px;line-height:1.55;color:var(--ink-hi);
+  letter-spacing:0.5px;
+  max-width:160px;
+  transition:all .15s;
+  position:relative;
+}
+.m-card .cid{
+  display:block;font-size:9px;letter-spacing:2px;
+  color:var(--ink-dim);margin-bottom:4px;
+  font-family:"Consolas",monospace;
+}
+.m-card:hover{
+  background:rgba(184,212,224,0.16);
+  border-color:var(--cyan-glow);
+}
+.m-card.selected{
+  background:rgba(184,212,224,0.22);
+  border-color:var(--cyan-glow);
+  box-shadow:0 0 16px rgba(184,212,224,0.55),0 0 38px rgba(184,212,224,0.2);
+  transform:translateY(-2px);
+}
+.m-card.placed-out{
+  opacity:0.35;pointer-events:none;
+  filter:grayscale(0.5);
+}
+
+.matrix-status{
+  margin-top:14px;text-align:center;
+  font-size:12px;letter-spacing:3px;
+  min-height:24px;
+  color:var(--ink-dim);
+}
+.matrix-status.ok{color:var(--green-exit);text-shadow:0 0 8px var(--green-exit)}
+.matrix-status.fail{color:var(--red-rec);text-shadow:0 0 8px var(--red-rec)}
+
+@media (max-width:820px){
+  .matrix-grid{grid-template-columns:90px repeat(4, 1fr)}
+  .m-row-h{font-size:11px;padding:8px}
+  .m-cell{min-height:64px;font-size:10px}
+}
+
+/* ===== 수첩 (FINAL 전용) ===== */
+#notebookFinal{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.96);
+  width:min(640px, 92vw); max-height:78vh;
+  background:linear-gradient(180deg,#1a1410 0%, #0d0a08 100%);
+  border:1px solid rgba(184,212,224,0.25);
+  border-left:3px solid var(--cyan-glow);
+  box-shadow:0 0 60px rgba(0,0,0,0.9), 0 0 30px rgba(184,212,224,0.12);
+  z-index:8000; padding:24px 28px;
+  display:none; opacity:0; transition:opacity 0.25s, transform 0.25s;
+  overflow-y:auto;
+}
+#notebookFinal.show{ display:block; opacity:1; transform:translate(-50%,-50%) scale(1); }
+#notebookFinal .nb-header{
+  font-size:13px; letter-spacing:5px; color:var(--ink-hi);
+  border-bottom:1px solid rgba(184,212,224,0.15);
+  padding-bottom:12px; margin-bottom:16px;
+}
+#notebookFinal .nb-list{ display:flex; flex-direction:column; gap:12px; }
+#notebookFinal .nb-entry{
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(184,212,224,0.08);
+  border-left:2px solid var(--amber);
+  padding:10px 14px;
+}
+#notebookFinal .nb-meta{
+  font-size:9px; letter-spacing:3px; color:var(--ink-dim); margin-bottom:4px;
+}
+#notebookFinal .nb-meta .nb-zone{ color:var(--cyan-glow); }
+#notebookFinal .nb-title{
+  font-size:12px; letter-spacing:2px; color:var(--ink-hi); margin-bottom:6px;
+  font-family:"Nanum Myeongjo","Batang",serif;
+}
+#notebookFinal .nb-body{
+  font-size:11px; line-height:1.7; color:var(--ink);
+}
+
+</style>
+</head>
+<body>
+
+<div id="scene-root"></div>
+<div class="scanlines"></div>
+<div class="vhs-noise"></div>
+<div class="vignette"></div>
+<div id="flashlight"></div>
+<div id="reticle"></div>
+
+<!-- HUD -->
+<div class="hud tl"><div><span class="rec-dot"></span>REC ●  TAPE 04 · FINAL</div></div>
+<div class="hud tr">
+  <div><span class="label">TIME</span><span class="value">01 : 30</span></div>
+  <div style="margin-top:6px;"><span class="label">ZONE</span><span class="value" id="zoneLabel">FINAL · 최종 지목</span></div>
+  <div style="margin-top:6px;"><span class="label">DATE</span><span class="value">2026 · 05 · 07</span></div>
+</div>
+
+<!-- ============================================================
+     STAGE 1 — P-LOGIC-01 매트릭스 재구성 (인터랙티브)
+     ============================================================ -->
+<!-- STAGE 1 (매트릭스) 제거됨 — 알리바이 카드 지목으로 단순화 -->
+
+<!-- ============================================================
+     STAGE 2 — 3 인 지목
+     ============================================================ -->
+<div class="stage" id="stage2">
+  <div class="stage-title">누 가  총 기 를  숨 겼 는 가</div>
+  <div class="stage-sub">▌ FINAL DEDUCTION · CHOOSE ONE</div>
+
+  <div style="font-size:11px;letter-spacing:3px;color:var(--ink-dim);margin-bottom:24px;text-align:center;">
+    ▾ 세 사람의 알리바이를 비교하라. &nbsp;|&nbsp; <span style="color:var(--cyan-glow);"><b>N</b></span> 키 — 수첩으로 단서 검토
+  </div>
+
+  <div class="suspect-wrap">
+
+    <div class="suspect-card ljc" data-suspect="LEE_JUNCHEOL">
+      <div class="silhouette"></div>
+      <div class="rank">이병</div>
+      <div class="name">이 준 철</div>
+      <div class="role">내성적 · 불면 · 고립</div>
+      <div class="sus-list">
+        <div class="item" style="color:var(--ink-hi);">"22 시 — 생활관에서 잠들어 있었습니다.<br>아무것도 모릅니다."</div>
+        <div class="item" style="color:var(--ink-dim);font-style:italic;margin-top:10px;">▸ 관찰 : 관물대 일기 · 환풍구 천장. 자기 자신을 숨기고 있었다.</div>
+      </div>
+      <button class="pick-btn">이 사람을 지목한다</button>
+    </div>
+
+    <div class="suspect-card ljh" data-suspect="LEE_JONGHYUK">
+      <div class="silhouette"></div>
+      <div class="rank">상병</div>
+      <div class="name">이 종 혁</div>
+      <div class="role">통제적 · 당직</div>
+      <div class="sus-list">
+        <div class="item" style="color:var(--ink-hi);">"22 시 — 당직실에서 일지 정리 중이었습니다.<br>이상한 점은 없었습니다."</div>
+        <div class="item" style="color:var(--ink-dim);font-style:italic;margin-top:10px;">▸ 관찰 : 일지의 가려진 줄 · BURN LOG. 지시받은 흔적.</div>
+      </div>
+      <button class="pick-btn">이 사람을 지목한다</button>
+    </div>
+
+    <div class="suspect-card kjw" data-suspect="KIM_JIWOO">
+      <div class="silhouette"></div>
+      <div class="rank">병장</div>
+      <div class="name">김 지 우</div>
+      <div class="role">평온 · 외출</div>
+      <div class="sus-list">
+        <div class="item" style="color:var(--ink-hi);">"22 시 — PX 에 있었습니다.<br>영수증으로 증명됩니다."</div>
+        <div class="item" style="color:var(--ink-dim);font-style:italic;margin-top:10px;">▸ 관찰 : DVD 케이스 안 영수증 — 22:14 결제 시각.</div>
+      </div>
+      <button class="pick-btn">이 사람을 지목한다</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- 수첩 (N 키 토글) -->
+<div id="notebookFinal">
+  <div class="nb-header">▌ 수 첩 &nbsp;·&nbsp; <span style="color:var(--ink-dim);font-size:10px;letter-spacing:2px;">N 키 — 닫기</span></div>
+  <div class="nb-list" id="notebookFinalList"></div>
+</div>
+
+<!-- 확인 모달 -->
+<div class="modal-backdrop" id="modalConfirm">
+  <div class="modal">
+    <h3>▌ 최 종  지 목</h3>
+    <p>
+      당신은 — <span class="selected-name" id="selectedName"></span> 을(를)<br>
+      이 사건의 범인으로 지목합니다.<br><br>
+      이 선택은 — 되돌릴 수 없습니다.
+    </p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeConfirm()">아직 — 다시 생각한다</button>
+      <button class="btn danger" id="btnConfirmAccuse">▶ 지목을 확정한다</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     STAGE 3 — 엔딩 에필로그
+     ============================================================ -->
+<div class="stage" id="stage3">
+  <div class="ep-wrap">
+    <div class="ep-title" id="epTitle"></div>
+    <div class="ep-id" id="epId"></div>
+    <div class="ep-body" id="epBody"></div>
+    <div class="ep-final" id="epFinal"></div>
+    <div class="ep-scores" id="epScores"></div>
+    <div class="ep-actions">
+      <button class="btn primary" id="btnRestart">▶  처 음 부 터  다 시  시 작</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint-bar">
+  <span class="key">F</span> 손전등 ·
+  <span class="key">ESC</span> 닫기
+</div>
+
+<script>
+/* ============================================================
+   WebAudio 합성 사운드 (외부 mp3 없이 동작)
+   ============================================================ */
+const _AC = (window.AudioContext || window.webkitAudioContext);
+const audioCtx = _AC ? new _AC() : null;
+let _bgmStarted = false;
+
+const _SOUND_PRESETS = {
+  click:          { freq:1200, dur:0.04, type:"square",   gain:0.04 },
+  clue:           { freq:880,  dur:0.35, type:"triangle", gain:0.14, sweep:1760 },
+  door:           { freq:140,  dur:0.55, type:"sawtooth", gain:0.12, sweep:70 },
+  "keypad-right": { freq:1320, dur:0.18, type:"sine",     gain:0.18, sweep:2200 },
+  "keypad-wrong": { freq:180,  dur:0.28, type:"sawtooth", gain:0.16, sweep:90 },
+  vent:           { freq:90,   dur:0.7,  type:"sawtooth", gain:0.12 },
+  "light-reveal": { freq:600,  dur:0.5,  type:"sine",     gain:0.13, sweep:1320 },
+  "dialog-open":  { freq:520,  dur:0.22, type:"sine",     gain:0.10, sweep:680 },
+  match:          { freq:660,  dur:0.45, type:"sine",     gain:0.18, sweep:1000 },
+  "caesar-decode":{ freq:520,  dur:0.65, type:"triangle", gain:0.16, sweep:1040 },
+  caught:         { freq:160,  dur:1.4,  type:"sawtooth", gain:0.25, sweep:60 },
+  ending:         { freq:220,  dur:1.6,  type:"triangle", gain:0.20, sweep:110 }
+};
+
+function playSound(name, vol){
+  if(!audioCtx) return;
+  vol = vol == null ? 1.0 : vol;
+  try{ if(audioCtx.state === "suspended") audioCtx.resume(); }catch(e){}
+  const p = _SOUND_PRESETS[name] || _SOUND_PRESETS.click;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = p.type;
+  osc.frequency.setValueAtTime(p.freq, now);
+  if(p.sweep){
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.sweep), now + p.dur*0.75);
+  }
+  const peak = Math.max(0.0001, p.gain * vol);
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(peak, now + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + p.dur + 0.05);
+}
+
+function startBgm(){
+  if(!audioCtx || _bgmStarted) return;
+  _bgmStarted = true;
+  try{ if(audioCtx.state === "suspended") audioCtx.resume(); }catch(e){}
+  const now = audioCtx.currentTime;
+  const filt = audioCtx.createBiquadFilter();
+  filt.type = "lowpass"; filt.frequency.value = 320;
+  const bgmGain = audioCtx.createGain();
+  bgmGain.gain.setValueAtTime(0.0001, now);
+  bgmGain.gain.linearRampToValueAtTime(0.06, now + 3.5);
+  const d1 = audioCtx.createOscillator(); d1.type = "sine"; d1.frequency.value = 55;
+  const d2 = audioCtx.createOscillator(); d2.type = "sine"; d2.frequency.value = 82.41;
+  const d3 = audioCtx.createOscillator(); d3.type = "triangle"; d3.frequency.value = 110;
+  const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.13;
+  const lfoG = audioCtx.createGain(); lfoG.gain.value = 3.0;
+  lfo.connect(lfoG); lfoG.connect(d2.detune);
+  d1.connect(filt); d2.connect(filt); d3.connect(filt);
+  filt.connect(bgmGain); bgmGain.connect(audioCtx.destination);
+  d1.start(); d2.start(); d3.start(); lfo.start();
+}
+
+document.addEventListener("click", function(){ startBgm(); playSound("click", 1.0); });
+document.addEventListener("keydown", function(){ startBgm(); });
+
+const STATE_KEY = "mr_game_state";
+const defaultState = {
+  currentZone:"FINAL", currentScene:"FINAL",
+  activeQuest:"FINAL_DEDUCTION",
+  dangerLevel:0, timeSlot:"01:30",
+  collectedEvidence:[], completedQuests:[],
+  flags:{ investigationStarted:true, logExamined:true, lightUsed:true,
+    rifleRecovered:true, diaryRead:true, bookHintSeen:true,
+    dvdOpened:true, lockerJhOpened:true, footprintMatched:true,
+    timelineReconstructed:false, reported:false },
+  notebookEntries:[], inventory:[], trust:0, aggression:0,
+  selectedSuspect:"NONE", finalAccusationUnlocked:true, flashlightOn:true,
+  endingReached:""
+};
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STATE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(defaultState));
+    const s = JSON.parse(raw);
+    return Object.assign({}, defaultState, s, { flags: Object.assign({}, defaultState.flags, s.flags||{}) });
+  }catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+}
+function saveState(){
+  state.currentScene="FINAL"; state.currentZone="FINAL";
+  try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+const $=(id)=>document.getElementById(id);
+const flashlight=$("flashlight"), reticle=$("reticle");
+
+document.addEventListener("mousemove",(e)=>{
+  flashlight.style.left=e.clientX+"px"; flashlight.style.top=e.clientY+"px";
+  reticle.style.left=e.clientX+"px"; reticle.style.top=e.clientY+"px";
+});
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="f"||e.key==="F"){flashlight.style.opacity = flashlight.style.opacity==="0" ? "1" : "0";}
+  else if(e.key==="n"||e.key==="N"){ toggleNotebook(); }
+  else if(e.key==="Escape"){
+    const m = document.querySelector(".modal-backdrop.show");
+    if(m) m.classList.remove("show");
+    const nb = document.getElementById("notebookFinal");
+    if(nb && nb.classList.contains("show")) nb.classList.remove("show");
+  }
+});
+
+/* ===== 수첩 (N 키 토글) ===== */
+function toggleNotebook(){
+  const nb = document.getElementById("notebookFinal");
+  if(!nb) return;
+  nb.classList.toggle("show");
+  if(nb.classList.contains("show")) renderFinalNotebook();
+}
+function renderFinalNotebook(){
+  const list = document.getElementById("notebookFinalList");
+  if(!list) return;
+  const entries = state.notebookEntries || [];
+  if(entries.length === 0){
+    list.innerHTML = '<div style="color:var(--ink-dim);text-align:center;padding:30px;letter-spacing:3px;">— 수집된 단서가 없다 —</div>';
+    return;
+  }
+  list.innerHTML = entries.map(e =>
+    '<div class="nb-entry">' +
+      '<div class="nb-meta"><span class="nb-zone">'+(e.zone||'?')+'</span> · <span class="nb-id">'+e.id+'</span></div>' +
+      '<div class="nb-title">'+e.title+'</div>' +
+      '<div class="nb-body">'+(e.body||'').replace(/\n/g,'<br>')+'</div>' +
+    '</div>'
+  ).join('');
+}
+
+/* ===== Stage 전환 ===== */
+function showStage(n){
+  document.querySelectorAll(".stage").forEach(s=>s.classList.remove("show"));
+  setTimeout(()=>$("stage"+n).classList.add("show"), 30);
+  if(n===2) $("zoneLabel").textContent = "FINAL · 3인 지목";
+  if(n===3) $("zoneLabel").textContent = "FINAL · 에필로그";
+}
+
+
+/* ===== Stage 1 (매트릭스 미니게임) 제거됨 =====
+   추리물 본연의 묘미를 위해 단서 연결 UI 를 없애고
+   플레이어가 수첩(N키)으로 직접 단서를 검토하며 알리바이를 비교하는 방식으로 단순화. */
+
+
+/* ===== Stage 2: 지목 ===== */
+const SUSPECT_NAMES = {
+  "LEE_JUNCHEOL":"이 준 철 (이병)",
+  "LEE_JONGHYUK":"이 종 혁 (상병)",
+  "KIM_JIWOO":"김 지 우 (병장)"
+};
+let pendingSuspect = "";
+
+document.querySelectorAll(".suspect-card .pick-btn").forEach(btn=>{
+  btn.addEventListener("click",(e)=>{
+    const card = e.target.closest(".suspect-card");
+    pendingSuspect = card.dataset.suspect;
+    $("selectedName").textContent = SUSPECT_NAMES[pendingSuspect];
+    $("modalConfirm").classList.add("show");
+  });
+});
+function closeConfirm(){ $("modalConfirm").classList.remove("show"); }
+window.closeConfirm = closeConfirm;
+
+$("btnConfirmAccuse").addEventListener("click",()=>{
+  state.selectedSuspect = pendingSuspect;
+  saveState();
+  closeConfirm();
+  resolveEnding();
+});
+
+/* ===== Stage 3: 엔딩 분기 ===== */
+const ENDINGS = {
+  END_HIDDEN:{
+    id:"END_HIDDEN", title:"히 든  도 덕  엔 딩",
+    klass:"hidden-end",
+    body:
+`총기를 숨긴 사람은 한 명이었다.
+그러나 그 밤을 만든 사람은 한 명이 아니었다.
+
+이준철은 — 도와달라고 적었다.
+이종혁은 — 그것을 보고도 일지를 덮었다.
+김지우는 — 부탁받았지만 자리에 없었다.
+
+플레이어는 총기를 회수했다.
+그러나 생활관의 침묵은 — 수첩에 남는다.`,
+    final:"— 나는 정말 방관자가 아니었을까."
+  },
+  END_TRUE:{
+    id:"END_TRUE", title:"정 답  엔 딩",
+    klass:"true-end",
+    body:
+`총기는 돌아왔다.
+하지만 이 방 안의 침묵은 그대로 남았다.
+
+이준철은 총기를 숨겼다.
+그러나 이종혁은 보고하지 않았고,
+김지우는 외면했다.
+
+사실 — 모두 알고 있었다.`,
+    final:"— 범인은 한 명이었다. 그러나 사건은 모두가 만든 것이었다."
+  },
+  END_WRONG_JH:{
+    id:"END_WRONG_JH", title:"오 답  엔 딩 · 이종혁 지목",
+    klass:"wrong-end",
+    body:
+`그는 많은 것을 숨겼다.
+일지를 덮었고, 창고로 향했다.
+
+하지만 — 총기를 숨긴 사람은 그가 아니었다.
+
+시간이 흘러 날이 밝고,
+총기 분실은 공식 사건이 된다.
+
+진실은, 한 칸 옆 침상에 — 아직 잠들어 있다.`,
+    final:"— 은폐는 맞았다. 행위 범인은 아니었다."
+  },
+  END_WRONG_JW:{
+    id:"END_WRONG_JW", title:"오 답  엔 딩 · 김지우 지목",
+    klass:"wrong-end",
+    body:
+`그는 방관했다.
+부탁받은 시각, 그는 자리에 없었다.
+
+하지만 — 총기를 숨긴 사람은 그가 아니었다.
+
+진실은 엇나간 지목 속에서 묻히고,
+플레이어는 징계 절차에 놓인다.`,
+    final:"— 방관은 맞았다. 행위 범인은 아니었다."
+  }
+};
+
+function resolveEnding(){
+  let endingId;
+  const trust = state.trust || 0;
+  const aggression = state.aggression || 0;
+  if(state.selectedSuspect === "LEE_JUNCHEOL"){
+    // 히든 조건: 정답 지목 + 7단서 모두 수집 + 공감 대화 (aggression < 3)
+    const allClues = ["CLU_00_01","CLU_01_02","CLU_02_02","CLU_03_01","CLU_04_01","CLU_04_02","CLU_05_02"]
+      .every(c => state.collectedEvidence.includes(c));
+    const empathic = aggression < 3;
+    if(allClues && empathic) endingId = "END_HIDDEN";
+    else endingId = "END_TRUE";
+  } else if(state.selectedSuspect === "LEE_JONGHYUK"){
+    endingId = "END_WRONG_JH";
+  } else if(state.selectedSuspect === "KIM_JIWOO"){
+    endingId = "END_WRONG_JW";
+  } else {
+    endingId = "END_TRUE";
+  }
+
+  state.endingReached = endingId;
+  saveState();
+  playSound("ending", 0.8);
+
+  const ep = ENDINGS[endingId];
+  $("epTitle").textContent = ep.title;
+  $("epId").textContent = ep.id;
+  $("epBody").textContent = ep.body;
+  $("epFinal").textContent = ep.final;
+
+  const trustShow = state.trust || 0;
+  const aggShow   = state.aggression || 0;
+  let interp = "";
+  if(trustShow >= 3 && aggShow <= 1) interp = "공감했다";
+  else if(aggShow >= 3) interp = "몰아붙였다";
+  else if(trustShow === 0 && aggShow === 0) interp = "말 한 마디 없었다";
+  else interp = "흔들렸다";
+  $("epScores").innerHTML =
+    '<span class="label">대화 ·</span> <span class="sc">신뢰 '+trustShow+'</span> <span class="label">/</span> <span class="sc">공격 '+aggShow+'</span><br>'+
+    '<span style="font-size:10px;letter-spacing:3px;margin-top:6px;display:inline-block;color:var(--ink);">— '+interp+'</span>';
+
+  const s3 = $("stage3");
+  s3.classList.remove("true-end","hidden-end","wrong-end");
+  s3.classList.add(ep.klass);
+
+  showStage(3);
+  setTimeout(()=>s3.classList.add("in"), 200);
+}
+
+/* ===== 다시 시작 → index.html (전체 리셋) ===== */
+document.getElementById("btnRestart").addEventListener("click", ()=>{
+  try{ localStorage.removeItem("mr_game_state"); }catch(e){}
+  playSound("door", 0.6);
+  window.location.href = "index.html";
+});
+
+/* ===== 초기 마운트 — Stage 2 (알리바이 지목) 진입 ===== */
+(function init(){
+  showStage(2);
+  saveState();
+})();
+
+</script>
+</body>
+</html>

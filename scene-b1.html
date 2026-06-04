@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>B1 · 생활관 — 사라진 총기, 숨겨진 진실</title>
+<style>
+/* ============================================================
+   Scene B1 · 생활관 (SQ02 + SQ03)
+   설계서: design/locations/b1-spec.md
+   참조: REF-01 (내부), REF-02 (출입문), REF-07/08/09 (인물)
+   ============================================================ */
+:root{
+  --bg-0:#040608;
+  --bg-1:#0a1014;
+  --ink-dim:#4a5560;
+  --ink:#8a98a4;
+  --ink-hi:#d6e0e6;
+  --cyan-glow:#b8d4e0;
+  --cyan-deep:#4a6a78;
+  --red-rec:#ff2a3a;
+  --amber:#c89a5a;
+  --green-exit:#3ddc77;
+  --bed-frame:#9aa4ac;
+  --bed-cover:#3a3848;
+  --locker-grey:#52606a;
+  --paper:#d8dce0;
+  --moonlight:#5a7080;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+*, *::before, *::after { cursor: none !important; }
+
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  background:#000;color:var(--ink);
+  font-family:"Consolas","Courier New","D2Coding","Apple SD Gothic Neo","Malgun Gothic",monospace;
+  user-select:none;
+  -webkit-font-smoothing:antialiased;line-height:1.45;
+}
+
+/* ===== 베이스 룸 (생활관 — REF-01 톤) ===== */
+#scene-root{
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 70% 70%, #14202a 0%, #0a1218 40%, #02060a 90%),
+    linear-gradient(180deg,#06090c 0%,#040608 100%);
+  perspective:1300px;
+  z-index:1;
+}
+
+/* 천장 */
+.ceiling{
+  position:absolute;left:0;right:0;top:0;height:30%;
+  background:
+    repeating-linear-gradient(90deg,#0a1218 0,#0a1218 90px,#0c151a 90px,#0c151a 92px),
+    linear-gradient(180deg,#080d12 0%,#040608 100%);
+  transform-origin:bottom;transform:rotateX(54deg);
+  box-shadow:inset 0 -20px 50px #000;
+  pointer-events:none;
+}
+/* 바닥 (REF-01: 테라조 톤 회색) */
+.floor{
+  position:absolute;left:0;right:0;bottom:0;height:38%;
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 0%,#1a242c 0%,#0c1418 55%,#040608 100%);
+  transform-origin:top;transform:rotateX(-54deg);
+  box-shadow:inset 0 25px 70px #000;
+  pointer-events:none;
+}
+.floor::after{
+  content:"";position:absolute;inset:0;
+  background-image:
+    radial-gradient(rgba(180,200,210,0.14) 1px,transparent 1.5px),
+    radial-gradient(rgba(180,200,210,0.09) 1px,transparent 1.5px);
+  background-size:14px 14px,21px 21px;
+  background-position:0 0,7px 7px;
+  opacity:0.5;
+}
+
+/* 후벽 (창문 + 커튼 + 라디에이터) */
+.back-wall{
+  position:absolute;left:18%;right:18%;top:30%;height:32%;
+  background:linear-gradient(180deg,#0c1218 0%,#080d12 100%);
+  border-top:1px solid #1a2228;
+  pointer-events:none;
+}
+.window{
+  position:absolute;right:24%;top:32%;
+  width:160px;height:130px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(90,112,128,0.25) 0%, transparent 70%),
+    linear-gradient(180deg,#1a2a36 0%,#0a1418 100%);
+  border:3px solid #3a4650;
+  border-radius:2px;
+  box-shadow:
+    inset 0 0 30px rgba(90,112,128,0.22),
+    inset 0 2px 0 rgba(255,255,255,0.06),
+    inset 0 -2px 0 rgba(0,0,0,0.5),
+    0 4px 10px rgba(0,0,0,0.6);
+  z-index:3;
+  pointer-events:none;
+}
+.window::before{
+  content:"";position:absolute;inset:6px;
+  background:
+    linear-gradient(180deg,rgba(90,112,128,0.18) 0%,rgba(20,28,36,0.05) 60%,transparent 100%);
+  border:1px solid #1a2228;
+}
+.window::after{
+  content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:#2a3640;
+}
+.curtain{
+  position:absolute;top:0;width:50%;height:65%;
+  background:repeating-linear-gradient(90deg,#1a2228 0,#1a2228 6px,#212a30 6px,#212a30 8px);
+  z-index:4;pointer-events:none;
+}
+.curtain.left{left:0}
+.curtain.right{right:0}
+
+.radiator{
+  position:absolute;right:24%;bottom:42%;
+  width:160px;height:34px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 12%,transparent 88%,rgba(0,0,0,0.4) 100%),
+    repeating-linear-gradient(90deg,
+      #1a2228 0,#1a2228 7px,
+      #050810 7px,#050810 8px,
+      #2a3640 8px,#2a3640 12px);
+  border:1.5px solid #050810;border-radius:2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    inset 0 -2px 0 rgba(0,0,0,0.5),
+    0 3px 6px rgba(0,0,0,0.7);
+  z-index:3;pointer-events:none;
+}
+/* 라디에이터 상단/하단 가로 파이프 */
+.radiator::before, .radiator::after{
+  content:"";position:absolute;left:-4px;right:-4px;height:3px;
+  background:linear-gradient(180deg,#3a4650 0%,#0a0e12 100%);
+  border-radius:2px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.6);
+}
+.radiator::before{top:-1px}
+.radiator::after{bottom:-1px}
+
+/* ===== 침상 3개 ===== */
+.bed{
+  position:absolute;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 6%,transparent 94%,rgba(0,0,0,0.5) 100%),
+    linear-gradient(180deg,#4a4a5a 0%,#2a2e3a 50%,#1c2030 100%);
+  border:2px solid #060810;
+  border-radius:4px;
+  z-index:8;
+  pointer-events:auto;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.1),
+    inset 0 -2px 0 rgba(0,0,0,0.5),
+    0 6px 14px rgba(0,0,0,0.85),
+    4px 4px 12px rgba(0,0,0,0.4);
+  transition:box-shadow .3s,transform .15s;
+}
+/* 베개 — 광택 + 입체 그림자 */
+.bed::before{
+  content:"";position:absolute;left:8px;top:8px;right:8px;height:32%;
+  background:
+    linear-gradient(180deg,#f0f4f8 0%,#cdd2d8 70%,#9aa0a8 100%);
+  border-radius:4px;
+  box-shadow:
+    0 3px 5px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    inset 0 -2px 4px rgba(0,0,0,0.2);
+  z-index:1;
+}
+/* 이불 — 주름 그림자 추가 */
+.bed::after{
+  content:"";position:absolute;left:6px;top:38%;right:6px;bottom:6px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 10%),
+    repeating-linear-gradient(15deg,
+      transparent 0px,transparent 12px,
+      rgba(0,0,0,0.08) 12px,rgba(0,0,0,0.08) 14px),
+    linear-gradient(180deg,var(--bed-cover) 0%,#1a1a28 100%);
+  border-radius:3px;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.06),
+    inset 0 -2px 4px rgba(0,0,0,0.4);
+}
+/* 침대 다리 (왼쪽 + 오른쪽) */
+.bed > .leg-l, .bed > .leg-r{
+  position:absolute;bottom:-6px;width:6px;height:8px;
+  background:linear-gradient(180deg,#4a4a5a 0%,#0a0a0e 100%);
+  border-radius:0 0 2px 2px;
+  box-shadow:0 2px 3px rgba(0,0,0,0.8);
+}
+.bed > .leg-l{left:6px}
+.bed > .leg-r{right:6px}
+/* 잠든 형체 (이불 봉우리) */
+.bed .body{
+  position:absolute;left:14%;top:46%;width:72%;height:38%;
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.06) 0%, transparent 35%),
+    radial-gradient(ellipse at 50% 30%,#3a3a48 0%,#1a1a26 60%,#0a0a14 100%);
+  border-radius:50% 60% 6px 6px / 70% 70% 8px 8px;
+  pointer-events:none;
+  z-index:2;
+  box-shadow:
+    0 2px 6px rgba(0,0,0,0.6),
+    inset 0 4px 8px rgba(0,0,0,0.4);
+}
+/* 머리 부분 (상단 작은 봉우리) */
+.bed .body::before{
+  content:"";position:absolute;left:38%;top:-8%;width:24%;height:30%;
+  background:radial-gradient(ellipse,#2a2a38 0%,#0a0a14 80%);
+  border-radius:50%;
+  box-shadow:0 2px 4px rgba(0,0,0,0.7);
+}
+.bed:hover{box-shadow:0 0 18px rgba(184,212,224,0.45)}
+.bed.label::after{}
+/* 배치: 이준철(좌앞), 김지우(중앙), 빈침상(우뒤) */
+/* 침상 — 회전 제거, 직선 배치, 깊이감 (가까운 침상이 더 크고 낮음) */
+/* 관물대처럼 동일 크기·동일 줄로 가지런히 (인벤토리 위로 충분히 띄움) */
+.bed.ljc   { left:30%; bottom:26%; width:17%; height:14%; }
+.bed.kjw   { left:50%; bottom:26%; width:17%; height:14%; }
+.bed.empty { left:70%; bottom:26%; width:17%; height:14%; opacity:0.75 }
+.bed.empty .body{display:none}
+.bed.empty::after{background:linear-gradient(180deg,#3a3a4a 0%,#1a1a28 100%)}
+
+/* 침상 명찰 */
+.bed-tag{
+  position:absolute;left:50%;top:-18px;transform:translateX(-50%);
+  font-size:9px;letter-spacing:2px;color:var(--ink);
+  background:rgba(5,8,12,0.9);padding:2px 8px;border:1px solid rgba(184,212,224,0.18);
+  white-space:nowrap;pointer-events:none;
+  transition:color .25s,border-color .25s;
+}
+.bed:hover .bed-tag{color:var(--ink-hi);border-color:var(--cyan-glow)}
+
+/* ===== 관물대 3개 (좌측 벽) ===== */
+.locker{
+  position:absolute;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 8%,transparent 92%,rgba(0,0,0,0.5) 100%),
+    linear-gradient(135deg,#7a8490 0%,var(--locker-grey) 40%,#3a424a 70%,#1a2028 100%);
+  border:2px solid #050810;
+  border-radius:3px;
+  z-index:7;
+  pointer-events:auto;
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,0.5),
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    inset 0 -2px 0 rgba(0,0,0,0.5),
+    0 4px 8px rgba(0,0,0,0.7),
+    2px 2px 6px rgba(0,0,0,0.4);
+  transition:box-shadow .3s;
+}
+/* 관물대 패널 가로 줄 */
+.locker::before{
+  content:"";position:absolute;left:8%;right:8%;top:42%;height:1px;
+  background:linear-gradient(90deg,transparent,#050810 30%,#050810 70%,transparent);
+  box-shadow:0 1px 0 rgba(255,255,255,0.06);
+  pointer-events:none;
+}
+/* 환기 슬릿 (상단) */
+.locker::after{
+  content:"";position:absolute;left:30%;right:30%;top:6%;height:6%;
+  background:repeating-linear-gradient(90deg,
+    #050810 0,#050810 2px,
+    transparent 2px,transparent 5px);
+  opacity:0.7;
+  pointer-events:none;
+}
+.locker:hover{box-shadow:0 0 16px rgba(184,212,224,0.45)}
+/* SQ03 완료 후 활성화된 관물대 (B2/B3 진입 가능) */
+.locker.active{
+  box-shadow:0 0 18px rgba(184,212,224,0.55),0 0 44px rgba(184,212,224,0.18);
+  animation:lockerPulse 2.4s ease-in-out infinite;
+}
+@keyframes lockerPulse{50%{box-shadow:0 0 28px rgba(184,212,224,0.8),0 0 60px rgba(184,212,224,0.32)}}
+.locker .handle{
+  position:absolute;right:7px;top:48%;transform:translateY(-50%);
+  width:7px;height:30px;
+  background:linear-gradient(180deg,#3a3a3a 0%,#0a0e12 40%,#0a0e12 60%,#3a3a3a 100%);
+  border-radius:3px;
+  box-shadow:
+    inset 1px 0 0 rgba(255,255,255,0.15),
+    inset -1px 0 0 rgba(0,0,0,0.5),
+    1px 1px 2px rgba(0,0,0,0.6);
+  z-index:2;
+}
+.locker.locked .handle{box-shadow:0 0 6px rgba(255,200,100,0.4)}
+.locker.unlocked{
+  background:linear-gradient(135deg,#3a4450 0%,#1a2028 50%,#0a1014 100%);
+  box-shadow:0 0 24px rgba(184,212,224,0.5);
+}
+.locker.unlocked::before{
+  content:"●";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  color:var(--cyan-glow);font-size:24px;
+  text-shadow:0 0 12px var(--cyan-glow);
+}
+
+.locker.ljc{left:3%;top:34%;width:8%;height:40%}
+.locker.kjw{left:12%;top:34%;width:8%;height:40%}
+.locker.ljh{left:21%;top:34%;width:8%;height:40%}
+
+.locker-tag{
+  position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+  font-size:9px;letter-spacing:2px;color:var(--ink-hi);
+  background:rgba(5,8,12,0.85);padding:2px 6px;border:1px solid rgba(184,212,224,0.2);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .3s;
+}
+.locker:hover .locker-tag{opacity:1}
+
+/* 책 (이준철 관물대 위) — 키패드 힌트 */
+.hint-book{
+  position:absolute;left:4%;top:30%;
+  width:54px;height:16px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.1) 0%,transparent 15%),
+    linear-gradient(180deg,#6a4030 0%,#3a2418 60%,#1a0e08 100%);
+  border:1px solid #1a0a04;border-radius:1px;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    inset 0 -1px 0 rgba(0,0,0,0.4),
+    0 0 10px rgba(255,200,100,0.0);
+  z-index:9;
+  pointer-events:auto;
+  transition:box-shadow .25s,transform .25s;
+}
+/* 책등에 가는 금장 라인 (제목 자리) */
+.hint-book::before{
+  content:"";position:absolute;left:4px;right:4px;top:4px;height:1px;
+  background:linear-gradient(90deg,transparent,#c89a5a 20%,#c89a5a 80%,transparent);
+  box-shadow:0 0 2px rgba(200,154,90,0.5);
+}
+.hint-book:hover{
+  box-shadow:0 2px 4px rgba(0,0,0,0.7),0 0 16px rgba(200,154,90,0.85);
+  transform:translateY(-1px);
+}
+.hint-book::after{
+  content:"책";position:absolute;left:50%;top:-14px;transform:translateX(-50%);
+  font-size:8px;letter-spacing:2px;color:var(--amber);
+  text-shadow:0 0 6px rgba(0,0,0,0.9);
+  opacity:0;transition:opacity .25s;
+}
+.hint-book:hover::after{opacity:1}
+
+/* ===== 환풍구 (이준철 침상 위쪽 천장) ===== */
+.vent{
+  position:absolute;left:33%;top:18%;
+  width:18%;max-width:200px;min-width:120px;height:58px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.04) 0%,transparent 100%),
+    repeating-linear-gradient(0deg,
+      #0a0e12 0,#0a0e12 4px,
+      #2a323a 4px,#2a323a 6px,
+      #1a2028 6px,#1a2028 8px);
+  border:2px solid #050810;
+  border-radius:3px;
+  z-index:5;
+  pointer-events:none;
+  opacity:0.5;
+  transform:rotate(-3deg);
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,0.7),
+    inset 0 2px 0 rgba(255,255,255,0.06),
+    0 4px 8px rgba(0,0,0,0.8);
+  transition:opacity .3s,box-shadow .3s;
+}
+.vent::before{
+  content:"";position:absolute;right:-2px;top:8%;width:8px;height:84%;
+  background:linear-gradient(90deg,transparent 0%,rgba(0,0,0,0.4) 100%);
+  pointer-events:none;
+}
+.vent.active{
+  opacity:1;
+  pointer-events:auto;
+  box-shadow:0 0 16px rgba(184,212,224,0.65);
+  animation:ventPulse 2.4s ease-in-out infinite;
+}
+.vent.active::after{
+  content:"환풍구";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+  font-size:9px;letter-spacing:2px;color:var(--cyan-glow);
+  white-space:nowrap;
+}
+@keyframes ventPulse{50%{box-shadow:0 0 28px rgba(184,212,224,0.9)}}
+
+/* ===== 출입문 (B0 복귀) ===== */
+.door-b0{
+  position:absolute;right:4%;top:30%;
+  width:100px;height:160px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 8%,transparent 92%,rgba(0,0,0,0.4) 100%),
+    linear-gradient(180deg,#2a3640 0%,#1a242a 50%,#0c1418 100%);
+  border:3px solid #4a5560;
+  border-radius:3px 3px 0 0;
+  z-index:8;
+  pointer-events:auto;
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,0.7),
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    0 4px 10px rgba(0,0,0,0.7),
+    0 0 22px rgba(184,212,224,0.4),
+    0 0 56px rgba(184,212,224,0.15);
+  animation:doorB0Pulse 2.6s ease-in-out infinite;
+  transition:transform .25s,box-shadow .25s;
+}
+@keyframes doorB0Pulse{
+  50%{box-shadow:
+    inset 0 0 20px rgba(0,0,0,0.7),
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    0 4px 10px rgba(0,0,0,0.7),
+    0 0 36px rgba(184,212,224,0.7),
+    0 0 90px rgba(184,212,224,0.28);}
+}
+.door-b0::before{
+  content:"← 복도";position:absolute;left:50%;top:-26px;transform:translateX(-50%);
+  font-size:11px;letter-spacing:3px;color:var(--cyan-glow);
+  background:#0a1014;padding:5px 14px;
+  border:1px solid var(--cyan-glow);
+  box-shadow:0 0 14px rgba(184,212,224,0.5);
+  text-shadow:0 0 6px var(--cyan-glow);
+  white-space:nowrap;
+}
+.door-b0 .peephole{
+  position:absolute;left:50%;top:26%;transform:translateX(-50%);
+  width:54%;height:30%;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.1) 0%,transparent 20%),
+    linear-gradient(180deg,#1a2a36 0%,#0a1418 100%);
+  border:2px solid #2a3640;
+  border-radius:0;
+  box-shadow:inset 0 0 12px rgba(0,0,0,0.7);
+}
+.door-b0 .peephole::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#5a7080 0%,#1a2228 70%);
+  box-shadow:0 0 6px rgba(90,112,128,0.6);
+}
+/* 손잡이 */
+.door-b0 .door-knob{
+  position:absolute;right:12px;top:60%;
+  width:14px;height:14px;
+  background:radial-gradient(circle at 35% 35%,#c0c4cc 0%,#5a6068 60%,#1a1e22 100%);
+  border-radius:50%;
+  box-shadow:0 2px 4px rgba(0,0,0,0.9),inset 0 0 4px rgba(255,255,255,0.3);
+}
+.door-b0:hover{
+  transform:translateY(-2px);
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,0.7),
+    0 8px 16px rgba(0,0,0,0.9),
+    0 0 50px rgba(184,212,224,0.85),
+    0 0 110px rgba(184,212,224,0.35);
+}
+
+/* ===== VHS 효과 ===== */
+.scanlines{
+  position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom,
+    rgba(255,255,255,0.018) 0,rgba(255,255,255,0.018) 1px,
+    transparent 2px,transparent 3px);
+  mix-blend-mode:overlay;opacity:0.55;
+}
+.vhs-noise{
+  position:fixed;inset:-10%;z-index:51;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.6  0 0 0 0 0.5  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size:300px 300px;opacity:0.08;mix-blend-mode:screen;
+  animation:noiseShift 0.18s steps(2) infinite;
+}
+@keyframes noiseShift{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-3%)}}
+.vignette{
+  position:fixed;inset:0;pointer-events:none;z-index:52;
+  box-shadow:inset 0 0 240px 80px rgba(0,0,0,0.9);
+}
+
+/* ===== 손전등 / 조준점 (커서 수정 적용) ===== */
+#flashlight{
+  position:fixed;left:50%;top:50%;width:480px;height:480px;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at center,
+    rgba(220,235,245,0.20) 0%,rgba(160,200,225,0.10) 30%,rgba(0,0,0,0) 60%);
+  filter:blur(2px);z-index:40;mix-blend-mode:screen;transition:opacity .4s;
+}
+#flashlight.off{opacity:0}
+#reticle{
+  position:fixed;left:0;top:0;width:22px;height:22px;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:99999;
+}
+#reticle::before,#reticle::after{
+  content:"";position:absolute;background:var(--cyan-glow);box-shadow:0 0 6px var(--cyan-glow);
+}
+#reticle::before{left:50%;top:0;width:1px;height:100%;transform:translateX(-50%)}
+#reticle::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%)}
+
+/* ===== HUD ===== */
+.hud{
+  position:fixed;z-index:100;color:var(--ink-hi);
+  font-size:12px;letter-spacing:1.6px;
+  text-shadow:0 0 6px rgba(0,0,0,0.9),0 0 2px rgba(0,0,0,0.9);
+}
+.hud.tl{top:18px;left:22px}
+.hud.tr{top:18px;right:22px;text-align:right}
+.hud.bl{bottom:22px;left:22px}
+.hud.br{bottom:22px;right:22px;text-align:right}
+.hud .label{color:var(--ink-dim);margin-right:6px}
+.hud .value{color:var(--cyan-glow)}
+.rec-dot{
+  display:inline-block;width:9px;height:9px;background:var(--red-rec);
+  border-radius:50%;box-shadow:0 0 10px var(--red-rec);
+  margin-right:8px;vertical-align:middle;
+  animation:rec-blink 1.1s steps(2,start) infinite;
+}
+@keyframes rec-blink{50%{opacity:0}}
+.battery-bar{
+  display:inline-block;width:110px;height:6px;border:1px solid var(--ink-dim);
+  margin-left:8px;vertical-align:middle;position:relative;
+}
+.battery-bar::after{
+  content:"";position:absolute;left:1px;top:1px;bottom:1px;width:84%;
+  background:linear-gradient(90deg,var(--cyan-glow),var(--cyan-deep));
+  box-shadow:0 0 6px var(--cyan-glow);
+}
+.danger-meter{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.danger-meter .tick{width:10px;height:6px;background:#1a1f23;border:1px solid #353c42}
+.danger-meter .tick.on{background:var(--red-rec);box-shadow:0 0 6px var(--red-rec)}
+
+/* 퀘스트 배너 */
+.quest-banner{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:99;
+  background:rgba(5,8,12,0.7);
+  border:1px solid rgba(184,212,224,0.22);
+  padding:8px 24px;font-size:12px;letter-spacing:4px;
+  color:var(--cyan-glow);
+  text-shadow:0 0 8px rgba(0,0,0,0.9);
+  backdrop-filter:blur(2px);
+}
+.quest-banner .qid{color:var(--ink-dim);margin-right:8px;letter-spacing:2px}
+
+/* 나레이션 */
+.narration{
+  position:fixed;bottom:120px;left:50%;transform:translateX(-50%);z-index:98;
+  max-width:680px;text-align:center;
+  background:rgba(5,8,12,0.78);
+  border-left:2px solid var(--cyan-glow);
+  border-right:2px solid var(--cyan-glow);
+  padding:14px 24px;font-size:14px;line-height:1.8;
+  color:var(--ink-hi);letter-spacing:1px;
+  opacity:0;transition:opacity .5s;
+  pointer-events:none;
+}
+.narration.show{opacity:1}
+
+/* ===== 모달 ===== */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.82);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  position:relative;
+  background:#0a1014;
+  border:1px solid rgba(184,212,224,0.25);
+  box-shadow:0 0 60px rgba(0,0,0,0.9),0 0 100px rgba(184,212,224,0.12);
+  max-width:680px;width:88%;max-height:90vh;overflow:auto;
+}
+.modal-close{
+  position:absolute;top:10px;right:14px;
+  width:28px;height:28px;
+  background:transparent;border:1px solid var(--ink-dim);
+  color:var(--ink-hi);font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--ink-dim);color:#000}
+.modal-title{
+  padding:14px 24px;border-bottom:1px solid rgba(184,212,224,0.18);
+  font-size:13px;letter-spacing:4px;color:var(--cyan-glow);
+}
+.modal-body{padding:24px}
+
+/* === 키패드 === */
+#modalKeypad .kp-display{
+  margin:0 auto 22px;
+  width:fit-content;padding:0 16px;height:62px;
+  background:#0a0e14;border:2px solid #3a4650;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+}
+#modalKeypad .kp-digit{
+  width:44px;height:50px;
+  border:1px solid #3a4650;
+  background:#161c22;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;color:#3a4650;
+  font-family:"Consolas",monospace;
+  text-align:center;
+  transition:all .15s;
+}
+#modalKeypad .kp-digit.filled{
+  color:var(--cyan-glow);
+  text-shadow:0 0 8px var(--cyan-glow);
+  background:rgba(184,212,224,0.12);
+  border-color:var(--cyan-glow);
+}
+#modalKeypad .kp-display.wrong .kp-digit{
+  border-color:var(--red-rec);color:var(--red-rec);
+  text-shadow:0 0 8px var(--red-rec);
+  background:rgba(255,42,58,0.10);
+}
+#modalKeypad .kp-display.wrong{
+  animation:kpShake .4s ease-in-out;
+}
+@keyframes kpShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-8px)}
+  75%{transform:translateX(8px)}
+}
+#modalKeypad .kp-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  width:240px;margin:0 auto;
+}
+#modalKeypad .kp-btn{
+  height:54px;
+  background:rgba(5,8,12,0.6);
+  border:1px solid var(--ink-dim);
+  color:var(--ink-hi);font-size:20px;letter-spacing:0;
+  font-family:inherit;
+  transition:all .15s;
+}
+#modalKeypad .kp-btn:hover{background:var(--cyan-glow);color:#000;border-color:var(--cyan-glow)}
+#modalKeypad .kp-btn.fn{color:var(--amber);font-size:18px}
+#modalKeypad .kp-hint{
+  margin-top:16px;text-align:center;font-size:11px;letter-spacing:2px;
+  color:var(--ink-dim);
+}
+
+/* === 책 힌트 === */
+#modalBook .book-paper{
+  background:#3a2818;padding:20px;color:#e8d2a4;
+  text-align:center;font-family:"Nanum Myeongjo","Batang",serif;
+  font-size:16px;letter-spacing:3px;line-height:1.9;
+  border:1px solid #1a0808;
+  box-shadow:inset 0 0 30px rgba(0,0,0,0.6);
+}
+#modalBook .book-paper .small{font-size:11px;color:#c89a5a;letter-spacing:2px;display:block;margin-top:8px}
+
+/* === 일기장 === */
+#modalDiary .diary-paper{
+  background:#f0e8d4;
+  color:#2a2418;
+  padding:30px 36px;
+  font-family:"Nanum Myeongjo","Batang","Apple SD Gothic Neo",serif;
+  font-size:15px;line-height:2;letter-spacing:1px;
+  box-shadow:0 0 30px rgba(0,0,0,0.6);
+  position:relative;
+}
+#modalDiary .diary-paper::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:6px;
+  background:repeating-linear-gradient(90deg,#c89a5a 0,#c89a5a 8px,transparent 8px,transparent 16px);
+}
+#modalDiary .diary-paper .date{
+  font-size:11px;color:#7a6a4a;letter-spacing:3px;margin-bottom:14px;text-align:right;
+}
+#modalDiary .diary-paper .text{margin-bottom:14px}
+#modalDiary .diary-paper .text.last{
+  border-top:1px dashed #c89a5a;padding-top:12px;
+  color:#3a2418;font-weight:bold;
+}
+
+
+/* === NPC 대화 모달 === */
+#modalDialogue .modal{max-width:580px}
+.dlg-portrait{
+  width:96px;height:124px;margin:0 auto 18px;
+  background:linear-gradient(180deg,#1a2228 0%,#0a0e12 100%);
+  border:1px solid rgba(184,212,224,0.3);
+  position:relative;
+  box-shadow:0 0 20px rgba(184,212,224,0.18);
+}
+.dlg-portrait::before{
+  content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);
+  width:42px;height:46px;
+  background:radial-gradient(ellipse at center top,#3a4450 0%,#1a2228 70%);
+  border-radius:50% 50% 42% 42%;
+}
+.dlg-portrait::after{
+  content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:80px;height:70px;
+  background:linear-gradient(180deg,#3a4450 0%,#1a2228 80%);
+  border-radius:40% 40% 0 0;
+}
+.dlg-portrait.ljc::before{background:radial-gradient(ellipse at center top,#3a4450 0%,#1a2228 70%)}
+.dlg-portrait.ljh::before{
+  background:radial-gradient(ellipse at center top,#3a3a30 0%,#1a1810 70%);
+  box-shadow:inset 0 -8px 0 #2a2a20;
+}
+.dlg-portrait.kjw::after{background:linear-gradient(180deg,#4a5560 0%,#2a323a 80%)}
+
+.dlg-text{
+  font-family:"Nanum Myeongjo","Batang",serif;
+  font-size:15px;line-height:2;letter-spacing:1px;
+  color:var(--ink-hi);text-align:center;
+  padding:0 18px 24px;min-height:60px;
+}
+.dlg-options{display:flex;flex-direction:column;gap:10px;padding:0 8px}
+.dlg-opt{
+  text-align:left;width:100%;
+  padding:12px 18px;font-size:12px;letter-spacing:2px;
+  background:rgba(5,8,12,0.7);color:var(--ink-hi);
+  border:1px solid var(--ink-dim);
+  font-family:inherit;
+  transition:all .15s;
+}
+.dlg-opt:hover{
+  background:var(--cyan-glow);color:#060a0e;border-color:var(--cyan-glow);
+  box-shadow:0 0 14px rgba(184,212,224,0.5);
+}
+.dlg-meta{
+  margin-top:14px;text-align:center;font-size:10px;letter-spacing:3px;
+  color:var(--ink-dim);
+}
+
+
+/* ===== 카이사르 미니게임 모달 ===== */
+#modalCaesar .modal{max-width:620px}
+.caesar-paper{
+  background:#f0e8d4;color:#2a2418;
+  padding:24px 28px;
+  font-family:"Nanum Myeongjo","Batang",serif;
+  font-size:18px;line-height:2;letter-spacing:3px;
+  text-align:center;
+  box-shadow:0 4px 16px rgba(0,0,0,0.6);
+  margin-bottom:18px;
+  position:relative;
+}
+.caesar-paper.cipher{color:#3a2018;background:#e8d8b8}
+.caesar-paper.plain{color:#1a0a00;font-weight:bold;background:#f8f0d8}
+.caesar-paper .hint{
+  display:block;margin-top:8px;font-size:11px;letter-spacing:2px;
+  color:#7a5a3a;font-family:"Consolas",monospace;
+}
+.caesar-dial{
+  display:flex;align-items:center;justify-content:center;gap:18px;
+  margin:18px 0 12px;
+  font-family:"Consolas",monospace;
+}
+.caesar-dial button{
+  width:44px;height:44px;
+  background:rgba(5,8,12,0.7);
+  border:1px solid var(--cyan-glow);
+  color:var(--cyan-glow);
+  font-family:inherit;font-size:20px;
+}
+.caesar-dial button:hover{
+  background:var(--cyan-glow);color:#000;box-shadow:0 0 14px rgba(184,212,224,0.55);
+}
+.caesar-dial .shift-val{
+  min-width:80px;text-align:center;
+  font-size:24px;letter-spacing:4px;color:var(--cyan-glow);
+  text-shadow:0 0 8px var(--cyan-glow);
+  border:2px solid var(--cyan-glow);
+  padding:8px 14px;
+}
+.caesar-dial .shift-label{
+  display:block;font-size:9px;letter-spacing:3px;color:var(--ink-dim);
+  margin-top:4px;
+}
+.caesar-hint-box{
+  margin-top:14px;padding:12px 16px;text-align:center;
+  background:rgba(184,212,224,0.06);
+  border:1px dashed rgba(184,212,224,0.25);
+  font-size:11px;letter-spacing:2px;color:var(--ink);
+}
+.caesar-actions{margin-top:18px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.caesar-result{
+  margin-top:14px;text-align:center;
+  font-size:13px;letter-spacing:3px;min-height:22px;
+}
+.caesar-result.ok{color:var(--green-exit);text-shadow:0 0 8px var(--green-exit)}
+.caesar-result.fail{color:var(--red-rec);text-shadow:0 0 8px var(--red-rec)}
+
+/* 일기장 모달 안 뒷장 버튼 */
+.diary-back-btn{
+  margin-top:18px;display:flex;justify-content:center;
+}
+.diary-back-btn button{
+  background:rgba(5,8,12,0.7);color:var(--cyan-glow);
+  border:1px solid var(--cyan-glow);
+  padding:10px 22px;font-family:inherit;font-size:12px;letter-spacing:3px;
+  transition:all .15s;
+}
+.diary-back-btn button:hover{
+  background:var(--cyan-glow);color:#060a0e;
+  box-shadow:0 0 18px rgba(184,212,224,0.55);
+}
+
+/* === 환풍구 모달 === */
+#modalVent .vent-box{
+  background:#0a0e12;border:2px solid #1a2228;
+  padding:30px;text-align:center;color:var(--ink-hi);
+  box-shadow:inset 0 0 40px rgba(0,0,0,0.8);
+  position:relative;
+}
+#modalVent .rifle-art{
+  width:60%;height:30px;margin:24px auto;
+  background:linear-gradient(90deg,#1a1a1a 0%,#3a3a3a 30%,#1a1a1a 60%,#2a2a2a 100%);
+  border-radius:3px;
+  box-shadow:0 0 30px rgba(184,212,224,0.4);
+  position:relative;
+}
+#modalVent .rifle-art::before{
+  content:"";position:absolute;left:12%;top:-12px;width:14px;height:14px;
+  border:2px solid #1a1a1a;border-radius:50%;
+}
+#modalVent .no-ammo{
+  margin-top:18px;font-size:14px;letter-spacing:4px;
+  color:var(--red-rec);text-shadow:0 0 8px var(--red-rec);
+  animation:noAmmoPulse 2s ease-in-out infinite;
+}
+@keyframes noAmmoPulse{50%{opacity:0.55}}
+#modalVent .vent-text{font-size:13px;line-height:1.9;letter-spacing:1px;margin-top:14px}
+
+/* ===== 버튼 ===== */
+.btn{
+  background:rgba(5,8,12,0.7);color:var(--ink-hi);
+  border:1px solid var(--ink-dim);
+  padding:12px 22px;font-family:inherit;font-size:12px;letter-spacing:3px;
+  transition:all .15s;
+}
+.btn:hover{background:var(--cyan-glow);color:#060a0e;border-color:var(--cyan-glow);
+  box-shadow:0 0 18px rgba(184,212,224,0.5)}
+.btn.primary{border-color:var(--cyan-glow);color:var(--cyan-glow)}
+
+/* ===== 수첩 ===== */
+#notebook{
+  position:fixed;top:0;right:-360px;width:340px;height:100%;
+  background:rgba(5,8,12,0.96);
+  border-left:1px solid rgba(184,212,224,0.22);
+  z-index:200;
+  transition:right .35s ease;
+  display:flex;flex-direction:column;
+  backdrop-filter:blur(4px);
+}
+#notebook.open{right:0}
+#notebook header{
+  padding:14px 18px;
+  border-bottom:1px solid rgba(184,212,224,0.18);
+  display:flex;justify-content:space-between;align-items:center;
+  color:var(--cyan-glow);font-size:13px;letter-spacing:4px;
+}
+#notebook .nb-body{flex:1;overflow-y:auto;padding:14px 18px}
+#notebook .nb-entry{
+  margin-bottom:14px;padding:12px;
+  background:rgba(184,212,224,0.05);
+  border-left:2px solid var(--cyan-glow);
+}
+#notebook .nb-entry .id{font-size:10px;letter-spacing:2px;color:var(--ink-dim)}
+#notebook .nb-entry .ttl{font-size:12px;color:var(--ink-hi);margin:4px 0;letter-spacing:1px}
+#notebook .nb-entry .body{font-size:11px;color:var(--ink);line-height:1.65}
+#notebook .nb-empty{color:var(--ink-dim);font-size:12px;text-align:center;padding:30px 0;letter-spacing:2px}
+
+/* ===== 인벤토리 ===== */
+#inventory{
+  position:fixed;bottom:50px;left:50%;transform:translateX(-50%);z-index:97;
+  background:rgba(5,8,12,0.7);
+  border:1px solid rgba(184,212,224,0.18);
+  padding:8px 14px;
+  display:flex;gap:8px;
+  min-width:280px;justify-content:center;
+}
+#inventory .inv-slot{
+  width:42px;height:42px;
+  border:1px dashed rgba(184,212,224,0.25);
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--ink-dim);letter-spacing:1px;
+  position:relative;
+}
+#inventory .inv-slot.filled{
+  border-style:solid;border-color:var(--cyan-glow);
+  background:rgba(184,212,224,0.1);color:var(--cyan-glow);
+}
+
+/* ===== 조작 안내 ===== */
+.hint-bar{
+  position:fixed;bottom:8px;left:0;right:0;text-align:center;
+  color:var(--ink-dim);font-size:10px;letter-spacing:3px;z-index:100;
+  text-shadow:0 0 6px rgba(0,0,0,0.95);
+}
+.key{
+  display:inline-block;border:1px solid var(--ink-dim);
+  padding:2px 6px;margin:0 4px;color:var(--ink-hi);
+  font-size:9px;background:rgba(5,8,12,0.5);
+}
+
+/* ===== 전이 ===== */
+#transition{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,0.96);
+  opacity:0;pointer-events:none;transition:opacity .6s;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--cyan-glow);font-size:16px;letter-spacing:6px;
+}
+#transition.on{opacity:1;pointer-events:all}
+
+/* 모바일 */
+@media (max-width: 720px){
+  #reticle,#flashlight{display:none}
+  .bed.ljc{width:32%;height:18%}
+  .bed.kjw{width:30%;height:16%}
+  .bed.empty{width:26%;height:14%}
+  .locker{height:30%}
+  .hint-bar{display:none}
+  .modal{width:96%}
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================
+     베이스 씬 (생활관)
+     ==================================================== -->
+<div id="scene-root">
+  <div class="ceiling"></div>
+  <div class="floor"></div>
+  <div class="back-wall"></div>
+  <div class="window"></div>
+  <div class="curtain left"></div>
+  <div class="curtain right"></div>
+  <div class="radiator"></div>
+
+  <!-- 환풍구 (천장) -->
+  <div class="vent" id="vent" title="환풍구"></div>
+
+  <!-- 침상 3개 -->
+  <div class="bed ljc" id="bedLjc" title="이준철 침상">
+    <div class="body"></div>
+    <div class="leg-l"></div><div class="leg-r"></div>
+    <span class="bed-tag">이병 이준철</span>
+  </div>
+  <div class="bed kjw" id="bedKjw" title="김지우 침상">
+    <div class="body"></div>
+    <div class="leg-l"></div><div class="leg-r"></div>
+    <span class="bed-tag">병장 김지우</span>
+  </div>
+  <div class="bed empty" id="bedEmpty" title="빈 침상">
+    <div class="leg-l"></div><div class="leg-r"></div>
+    <span class="bed-tag">상병 이종혁 — 부재 (당직실)</span>
+  </div>
+
+  <!-- 관물대 3개 -->
+  <div class="locker ljc locked" id="lockerLjc" title="이준철 관물대">
+    <div class="handle"></div>
+    <span class="locker-tag">이준철</span>
+  </div>
+  <div class="locker kjw" id="lockerKjw" title="김지우 관물대">
+    <div class="handle"></div>
+    <span class="locker-tag">김지우</span>
+  </div>
+  <div class="locker ljh" id="lockerLjh" title="이종혁 관물대">
+    <div class="handle"></div>
+    <span class="locker-tag">이종혁</span>
+  </div>
+
+  <!-- 책 (힌트) -->
+  <div class="hint-book" id="hintBook" title="책"></div>
+
+  <!-- 출입문 (B0 복귀) -->
+  <div class="door-b0" id="doorB0" title="복도로">
+    <div class="peephole"></div>
+    <div class="door-knob"></div>
+  </div>
+</div>
+
+<!-- VHS -->
+<div class="scanlines"></div>
+<div class="vhs-noise"></div>
+<div class="vignette"></div>
+
+<!-- 손전등 + 조준점 -->
+<div id="flashlight"></div>
+<div id="reticle"></div>
+
+<!-- HUD -->
+<div class="hud tl">
+  <div><span class="rec-dot"></span>REC ●  TAPE 04</div>
+</div>
+<div class="hud tr">
+  <div><span class="label">TIME</span><span class="value" id="hudTime">00 : 30</span></div>
+  <div style="margin-top:6px;"><span class="label">ZONE</span><span class="value">B1 · 생활관</span></div>
+  <div style="margin-top:6px;"><span class="label">DATE</span><span class="value">2026 · 05 · 07</span></div>
+  <div style="margin-top:6px;"><span class="label">CAM</span><span class="value">SP-LP · AUTO</span></div>
+</div>
+<div class="hud bl">
+  <div><span class="label">BATTERY</span><span class="value">84%</span><span class="battery-bar"></span></div>
+</div>
+<div class="hud br">
+  <div>
+    <span class="label">DANGER</span>
+    <span class="danger-meter" id="dangerMeter">
+      <span class="tick"></span><span class="tick"></span><span class="tick"></span>
+      <span class="tick"></span><span class="tick"></span>
+    </span>
+  </div>
+  <div style="margin-top:6px;"><span class="label">EVIDENCE</span><span class="value" id="hudEvidence">0 / 7</span></div>
+  <div style="margin-top:6px;"><span class="label">QUEST</span><span class="value" id="hudQuest">SQ02</span></div>
+</div>
+
+<!-- 퀘스트 배너 -->
+<div class="quest-banner" id="questBanner">
+  <span class="qid" id="bannerId">SQ02</span>
+  <span id="bannerTitle">SQ02 · 잠긴 관물대</span>
+</div>
+
+<!-- 나레이션 -->
+<div class="narration" id="narration"></div>
+
+<!-- 인벤토리 -->
+<div id="inventory" title="인벤토리">
+  <div class="inv-slot" id="invSlot1">EMPTY</div>
+  <div class="inv-slot" id="invSlot2">EMPTY</div>
+  <div class="inv-slot" id="invSlot3">EMPTY</div>
+  <div class="inv-slot" id="invSlot4">EMPTY</div>
+  <div class="inv-slot" id="invSlot5">EMPTY</div>
+</div>
+
+<!-- 조작 안내 -->
+<div class="hint-bar">
+  <span class="key">CLICK</span> 핫스팟 ·
+  <span class="key">F</span> 손전등 ·
+  <span class="key">N</span> 수첩 ·
+  <span class="key">ESC</span> 닫기
+</div>
+
+<!-- 수첩 -->
+<div id="notebook">
+  <header>
+    <span>▌ 수첩 · NOTEBOOK</span>
+    <button class="btn" style="padding:4px 10px;font-size:10px;letter-spacing:2px;" onclick="toggleNotebook()">닫기</button>
+  </header>
+  <div class="nb-body" id="nbBody">
+    <div class="nb-empty">아직 수집된 단서가 없다.</div>
+  </div>
+</div>
+
+<!-- ====================================================
+     모달 — 키패드
+     ==================================================== -->
+<div class="modal-backdrop" id="modalKeypad">
+  <div class="modal" style="max-width:380px;">
+    <button class="modal-close" onclick="closeModal('modalKeypad')">×</button>
+    <div class="modal-title">▌ 4자리 자물쇠</div>
+    <div class="modal-body">
+      <div class="kp-display" id="kpDisplay"></div>
+      <div class="kp-grid">
+        <button class="kp-btn" onclick="kpInput('1')">1</button>
+        <button class="kp-btn" onclick="kpInput('2')">2</button>
+        <button class="kp-btn" onclick="kpInput('3')">3</button>
+        <button class="kp-btn" onclick="kpInput('4')">4</button>
+        <button class="kp-btn" onclick="kpInput('5')">5</button>
+        <button class="kp-btn" onclick="kpInput('6')">6</button>
+        <button class="kp-btn" onclick="kpInput('7')">7</button>
+        <button class="kp-btn" onclick="kpInput('8')">8</button>
+        <button class="kp-btn" onclick="kpInput('9')">9</button>
+        <button class="kp-btn fn" onclick="kpClear()">CLR</button>
+        <button class="kp-btn" onclick="kpInput('0')">0</button>
+        <button class="kp-btn fn" onclick="kpSubmit()">OK</button>
+      </div>
+      <div class="kp-hint">▾ 4자리 숫자 입력 후 OK</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+     모달 — 책 힌트
+     ==================================================== -->
+<div class="modal-backdrop" id="modalBook">
+  <div class="modal" style="max-width:420px;">
+    <button class="modal-close" onclick="closeModal('modalBook')">×</button>
+    <div class="modal-title">▌ 책 표지 안쪽</div>
+    <div class="modal-body">
+      <div class="book-paper">
+        전역까지 D−513
+        <span class="small">— 이병 이준철 · 자대배치 2024.05.13 —</span>
+      </div>
+      <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--ink-dim);letter-spacing:2px;">
+        ▾ 날짜를 네 자리 숫자로
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+     모달 — 일기장
+     ==================================================== -->
+<div class="modal-backdrop" id="modalDiary">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeModal('modalDiary')">×</button>
+    <div class="modal-title">▌ 이준철 · 일기장</div>
+    <div class="modal-body" style="padding:16px;">
+      <div class="diary-paper" style="position:relative;">
+        <div class="date">2026 · 05 · 06</div>
+        <div class="text">이종혁에게 이유 없이 불려갔다. 김지우는 웃고 있었다.</div>
+        <div class="text">잠이 오지 않는다. 며칠째 그렇다.</div>
+        <div class="text last">총기 보관함 옆을 지나칠 때마다 — 그냥 들고, 사라지면 어떨까 생각했다.</div>
+        <!-- 오른쪽 상단 손글씨 메모 — P-CAESAR-02 힌트 (시프트 5 = D-5) -->
+        <div style="position:absolute;top:8px;right:12px;font-family:'Nanum Myeongjo','Batang',serif;font-size:13px;color:#7a4a2a;transform:rotate(-6deg);letter-spacing:2px;opacity:0.82;">
+          훈련일 D − 5
+        </div>
+      </div>
+      <div class="diary-back-btn">
+        <button id="btnDiaryBack">▶ 뒷장 살펴본다</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+     모달 — 환풍구
+     ==================================================== -->
+<div class="modal-backdrop" id="modalVent">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="closeModal('modalVent')">×</button>
+    <div class="modal-title">▌ 환풍구 안</div>
+    <div class="modal-body">
+      <div class="vent-box">
+        <div style="font-size:11px;letter-spacing:3px;color:var(--ink-dim);">덮개를 들어 올린다 —</div>
+        <div class="rifle-art"></div>
+        <div class="vent-text">차가운 금속.<br>한 정의 소총이, 누군가의 침상 바로 위 — 환풍구 안에 숨겨져 있다.</div>
+        <div class="no-ammo">실 탄  없 음</div>
+        <div class="vent-text" style="margin-top:18px;color:var(--cyan-glow);">살상 의도가 아니다. — 그러나, 이건 무엇인가.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- NPC 대화 모달 -->
+<div class="modal-backdrop" id="modalDialogue">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalDialogue')">×</button>
+    <div class="modal-title" id="dlgNpcName">▌ 대화</div>
+    <div class="modal-body">
+      <div class="dlg-portrait" id="dlgPortrait"></div>
+      <div class="dlg-text" id="dlgText"></div>
+      <div class="dlg-options" id="dlgOptions"></div>
+      <div class="dlg-meta">신뢰 <span id="dlgTrust">0</span>  ·  공격 <span id="dlgAgg">0</span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 카이사르 미니게임 모달 (한글 자음 시프트) -->
+<div class="modal-backdrop" id="modalCaesar">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalCaesar')">×</button>
+    <div class="modal-title">▌ 일기장 뒷장 — 자음 암호</div>
+    <div class="modal-body" style="padding:20px;">
+      <div class="caesar-paper cipher" id="caesarCipher">오 퐈 휘 — 누퍼 풐 쑤히 ?</div>
+      <div class="caesar-dial">
+        <button id="caesarMinus">◀</button>
+        <div>
+          <div class="shift-val" id="caesarShiftVal">0</div>
+          <span class="shift-label">SHIFT</span>
+        </div>
+        <button id="caesarPlus">▶</button>
+      </div>
+      <div class="caesar-paper plain" id="caesarPlain">…</div>
+      <div class="caesar-hint-box">
+        ▾ 어딘가에 — 시프트의 단서가 있을 것이다.
+      </div>
+      <div class="caesar-result" id="caesarResult"></div>
+      <div class="caesar-actions">
+        <button class="btn primary" id="btnCaesarConfirm">▶ 해독 확정</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 최종 지목 진입 모달 (finalAccusationUnlocked=true 시 자동 팝업) -->
+<div class="modal-backdrop" id="modalFinal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-title">▌ 모 든  단 서 가  모 였 다</div>
+    <div class="modal-body" style="text-align:center;padding:30px;">
+      <p style="color:var(--ink-hi);font-size:14px;line-height:1.95;letter-spacing:1px;margin:0 0 16px;">
+        22 시 의  공 백 을<br>재 구 성 할  것 인 가.
+      </p>
+      <p style="color:var(--ink-dim);font-size:11px;letter-spacing:2px;margin-bottom:24px;">
+        ▸ 수첩이 시간순으로 자동 정렬됩니다.
+      </p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" id="btnFinalLater">아직 — 더 살펴본다</button>
+        <button class="btn primary" id="btnFinalGo">▶  최 종  지 목 으 로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="finalIcon" style="display:none;position:fixed;top:120px;right:24px;z-index:100;
+  width:46px;height:46px;border:2px solid var(--cyan-glow);border-radius:50%;
+  background:rgba(5,8,12,0.85);
+  align-items:center;justify-content:center;
+  box-shadow:0 0 18px rgba(184,212,224,0.55);
+  animation:finalPulse 2s ease-in-out infinite;
+  text-align:center;font-size:18px;color:var(--cyan-glow);">▌</div>
+<style>
+@keyframes finalPulse{50%{box-shadow:0 0 32px rgba(184,212,224,0.95),0 0 60px rgba(184,212,224,0.35)}}
+#finalIcon.show{display:flex !important}
+</style>
+
+<!-- 전이 -->
+<div id="transition"><div id="transMsg">▌ TAPE LOADING</div></div>
+
+<!-- ====================================================
+     SCRIPT
+     ==================================================== -->
+<script>
+/* ============================================================
+   WebAudio 합성 사운드 (외부 mp3 없이 동작)
+   ============================================================ */
+const _AC = (window.AudioContext || window.webkitAudioContext);
+const audioCtx = _AC ? new _AC() : null;
+let _bgmStarted = false;
+
+const _SOUND_PRESETS = {
+  click:          { freq:1200, dur:0.04, type:"square",   gain:0.04 },
+  clue:           { freq:880,  dur:0.35, type:"triangle", gain:0.14, sweep:1760 },
+  door:           { freq:140,  dur:0.55, type:"sawtooth", gain:0.12, sweep:70 },
+  "keypad-right": { freq:1320, dur:0.18, type:"sine",     gain:0.18, sweep:2200 },
+  "keypad-wrong": { freq:180,  dur:0.28, type:"sawtooth", gain:0.16, sweep:90 },
+  vent:           { freq:90,   dur:0.7,  type:"sawtooth", gain:0.12 },
+  "light-reveal": { freq:600,  dur:0.5,  type:"sine",     gain:0.13, sweep:1320 },
+  "dialog-open":  { freq:520,  dur:0.22, type:"sine",     gain:0.10, sweep:680 },
+  match:          { freq:660,  dur:0.45, type:"sine",     gain:0.18, sweep:1000 },
+  "caesar-decode":{ freq:520,  dur:0.65, type:"triangle", gain:0.16, sweep:1040 },
+  caught:         { freq:160,  dur:1.4,  type:"sawtooth", gain:0.25, sweep:60 },
+  ending:         { freq:220,  dur:1.6,  type:"triangle", gain:0.20, sweep:110 }
+};
+
+function playSound(name, vol){
+  if(!audioCtx) return;
+  vol = vol == null ? 1.0 : vol;
+  try{ if(audioCtx.state === "suspended") audioCtx.resume(); }catch(e){}
+  const p = _SOUND_PRESETS[name] || _SOUND_PRESETS.click;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = p.type;
+  osc.frequency.setValueAtTime(p.freq, now);
+  if(p.sweep){
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.sweep), now + p.dur*0.75);
+  }
+  const peak = Math.max(0.0001, p.gain * vol);
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(peak, now + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + p.dur + 0.05);
+}
+
+function startBgm(){
+  if(!audioCtx || _bgmStarted) return;
+  _bgmStarted = true;
+  try{ if(audioCtx.state === "suspended") audioCtx.resume(); }catch(e){}
+  const now = audioCtx.currentTime;
+  const filt = audioCtx.createBiquadFilter();
+  filt.type = "lowpass"; filt.frequency.value = 320;
+  const bgmGain = audioCtx.createGain();
+  bgmGain.gain.setValueAtTime(0.0001, now);
+  bgmGain.gain.linearRampToValueAtTime(0.06, now + 3.5);
+  const d1 = audioCtx.createOscillator(); d1.type = "sine"; d1.frequency.value = 55;
+  const d2 = audioCtx.createOscillator(); d2.type = "sine"; d2.frequency.value = 82.41;
+  const d3 = audioCtx.createOscillator(); d3.type = "triangle"; d3.frequency.value = 110;
+  const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.13;
+  const lfoG = audioCtx.createGain(); lfoG.gain.value = 3.0;
+  lfo.connect(lfoG); lfoG.connect(d2.detune);
+  d1.connect(filt); d2.connect(filt); d3.connect(filt);
+  filt.connect(bgmGain); bgmGain.connect(audioCtx.destination);
+  d1.start(); d2.start(); d3.start(); lfo.start();
+}
+
+document.addEventListener("click", function(){ startBgm(); playSound("click", 1.0); });
+document.addEventListener("keydown", function(){ startBgm(); });
+
+const STATE_KEY = "mr_game_state";
+
+const defaultState = {
+  currentZone:"B1", currentScene:"B1",
+  activeQuest:"SQ02",
+  dangerLevel:0, timeSlot:"00:30",
+  collectedEvidence:[], completedQuests:[],
+  flags:{
+    investigationStarted:true,
+    logExamined:false, lightUsed:false,
+    rifleRecovered:false,
+    diaryRead:false, bookHintSeen:false,
+    timelineReconstructed:false, reported:false
+  },
+  notebookEntries:[], inventory:[],
+  trust:0, aggression:0,
+  selectedSuspect:"NONE",
+  finalAccusationUnlocked:false,
+  flashlightOn:true
+};
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STATE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(defaultState));
+    const s = JSON.parse(raw);
+    return Object.assign({}, defaultState, s, { flags: Object.assign({}, defaultState.flags, s.flags||{}) });
+  }catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+}
+function saveState(){
+  state.currentScene="B1"; state.currentZone="B1";
+  try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){}
+  // END_CAUGHT — dangerLevel >= 5 시 자동 트리거 (한 번만)
+  if(state.dangerLevel >= 5 && !state.flags._caughtFired){
+    state.flags._caughtFired = true;
+    try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){}
+    triggerCaughtEnding();
+    return;
+  }
+}
+
+/* DB ===== */
+const CLUE_DB = {
+  "CLU_02_01":{ title:"이준철 관물대 해제 (0513)", body:"4자리 자물쇠가 풀렸다. 입력값 0513 — 자대배치일." },
+  "CLU_02_02":{ title:"이준철 일기장",
+    body:"\"이종혁에게 이유 없이 불려갔다. 김지우는 웃고 있었다.\\n총기 보관함 옆을 지나칠 때마다 — 그냥 들고, 사라지면 어떨까 생각했다.\"" },
+  "CLU_03_01":{ title:"환풍구 속 총기 (실탄 없음)",
+    body:"이준철 침상 위 환풍구 안. 소총 1정 — 실탄은 제거되어 있다. 살상 의도가 아니다." }
+};
+const QUEST_DB = {
+  "SQ02":{ id:"SQ02", title:"SQ02 · 잠긴 관물대" },
+  "SQ03":{ id:"SQ03", title:"SQ03 · 숨겨진 총기" },
+  "SQ04":{ id:"SQ04", title:"SQ04 · DVD 안의 비밀" }
+};
+
+/* DOM ===== */
+const $=(id)=>document.getElementById(id);
+const flashlight=$("flashlight"), reticle=$("reticle");
+const narration=$("narration");
+
+document.addEventListener("mousemove",(e)=>{
+  flashlight.style.left=e.clientX+"px";
+  flashlight.style.top =e.clientY+"px";
+  reticle.style.left=e.clientX+"px";
+  reticle.style.top =e.clientY+"px";
+});
+
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="f"||e.key==="F"){
+    state.flashlightOn=!state.flashlightOn;
+    flashlight.classList.toggle("off",!state.flashlightOn);
+  } else if(e.key==="n"||e.key==="N"){ toggleNotebook(); }
+  else if(e.key==="Escape"){ closeAllModals(); }
+});
+
+let narrTimer=null;
+function narrate(text, ms=4200){
+  narration.innerHTML=text;
+  narration.classList.add("show");
+  clearTimeout(narrTimer);
+  narrTimer=setTimeout(()=>narration.classList.remove("show"), ms);
+}
+
+function updateHUD(){
+  $("hudEvidence").textContent = state.collectedEvidence.length+" / 7";
+  const q = QUEST_DB[state.activeQuest] || {id:"?", title:"?"};
+  $("hudQuest").textContent = q.id;
+  $("bannerId").textContent = q.id;
+  $("bannerTitle").textContent = q.title;
+  const ticks = $("dangerMeter").querySelectorAll(".tick");
+  ticks.forEach((t,i)=>t.classList.toggle("on", i < state.dangerLevel));
+
+  // inventory
+  const slots = document.querySelectorAll("#inventory .inv-slot");
+  state.inventory.forEach((item,i)=>{
+    if(slots[i]){ slots[i].textContent=item; slots[i].classList.add("filled"); }
+  });
+}
+
+function collectClue(id){
+  if(state.collectedEvidence.includes(id)) return;
+  state.collectedEvidence.push(id);
+  state.notebookEntries.push({
+    id, title:CLUE_DB[id].title, body:CLUE_DB[id].body,
+    when:state.timeSlot, zone:"B1"
+  });
+  saveState(); updateHUD(); renderNotebook();
+  narrate(`<span style="color:var(--cyan-glow);letter-spacing:3px;">▸ 새 단서</span> &nbsp; ${CLUE_DB[id].title}`, 3600);
+  playSound("clue", 0.65);
+}
+
+function completeQuest(id, next){
+  if(!state.completedQuests.includes(id)) state.completedQuests.push(id);
+  if(next) state.activeQuest = next;
+  saveState(); updateHUD();
+  narrate(`<span style="color:var(--cyan-glow);">▌ 퀘스트 완료</span> · ${id}`, 3000);
+}
+
+function openModal(id){ $(id).classList.add("show"); }
+function closeModal(id){ $(id).classList.remove("show"); }
+function closeAllModals(){ document.querySelectorAll(".modal-backdrop.show").forEach(m=>m.classList.remove("show")); }
+
+/* ===== 핫스팟 핸들러 ===== */
+
+$("bedLjc").addEventListener("click",()=>{
+  if(state.completedQuests.includes("SQ02") || state.flags.diaryRead){
+    startDialogue("DLG_LJC_01");
+  } else {
+    narrate("이병 이준철 — 잠들어 있다. 숨이 거칠다. 자고 있다기보다 — 버티고 있다.", 4200);
+  }
+});
+$("bedKjw").addEventListener("click",()=>{
+  if(state.completedQuests.includes("SQ04")){
+    startDialogue("DLG_KJW_01");
+  } else {
+    narrate("병장 김지우 — 가볍게 코를 골며 자고 있다. 평온해 보인다.", 3600);
+  }
+});
+$("bedEmpty").addEventListener("click",()=>{
+  narrate("상병 이종혁 — 자리에 없다. 22시 이후 당직 근무 중.", 3400);
+});
+
+$("hintBook").addEventListener("click",()=>{
+  state.flags.bookHintSeen=true; saveState();
+  openModal("modalBook");
+});
+
+$("lockerKjw").addEventListener("click",()=>{
+  if(state.completedQuests.includes("SQ03") || state.flags.rifleRecovered){
+    saveState();
+    $("transition").classList.add("on");
+    $("transMsg").innerHTML = "▌ ENTERING B2<br><span style='font-size:11px;color:#7a8a90;letter-spacing:3px;'>김지우 선반 · PERSONAL SHELF</span>";
+    setTimeout(()=>{ window.location.href = "scene-b2.html"; }, 1400);
+    return;
+  }
+  narrate("김지우 관물대 — 잠겨 있다. 지금 살펴볼 이유가 없다.", 2800);
+});
+$("lockerLjh").addEventListener("click",()=>{
+  if(state.completedQuests.includes("SQ03") || state.flags.rifleRecovered){
+    saveState();
+    $("transition").classList.add("on");
+    $("transMsg").innerHTML = "▌ ENTERING B3<br><span style='font-size:11px;color:#7a8a90;letter-spacing:3px;'>이종혁 사물함 · 복도</span>";
+    setTimeout(()=>{ window.location.href = "scene-b3.html"; }, 1400);
+    return;
+  }
+  narrate("이종혁 관물대 — 잠겨 있다. 다음에.", 2400);
+});
+
+$("lockerLjc").addEventListener("click",()=>{
+  if(state.completedQuests.includes("SQ02")){
+    // 이미 풀린 경우 → 일기장으로 직행
+    openModal("modalDiary");
+    return;
+  }
+  openModal("modalKeypad");
+  kpVal = "";
+  renderKpDisplay();
+});
+
+/* 키패드 로직 */
+let kpVal="";
+function kpInput(d){
+  if(kpVal.length>=4) return;
+  kpVal+=d;
+  renderKpDisplay();
+}
+function kpClear(){
+  kpVal=""; renderKpDisplay();
+  $("kpDisplay").classList.remove("wrong");
+}
+function renderKpDisplay(){
+  const d = $("kpDisplay");
+  d.innerHTML = "";
+  for(let i=0;i<4;i++){
+    const box = document.createElement("div");
+    box.className = "kp-digit";
+    if(i < kpVal.length){
+      box.textContent = kpVal[i];
+      box.classList.add("filled");
+    } else {
+      box.textContent = "_";
+    }
+    d.appendChild(box);
+  }
+}
+function kpSubmit(){
+  if(kpVal==="0513"){
+    playSound("keypad-right", 0.7);
+    closeModal("modalKeypad");
+    // 자물쇠 풀림
+    const l = $("lockerLjc");
+    l.classList.remove("locked");
+    l.classList.add("unlocked");
+    collectClue("CLU_02_01");
+    state.inventory.push("일기장");
+    saveState(); updateHUD();
+    setTimeout(()=>{
+      openModal("modalDiary");
+    }, 700);
+    state.flags.diaryRead=true;
+    collectClue("CLU_02_02");
+    completeQuest("SQ02","SQ03");
+    // 환풍구 해금
+    $("vent").classList.add("active");
+  } else {
+    playSound("keypad-wrong", 0.7);
+    $("kpDisplay").classList.add("wrong");
+    state.dangerLevel = Math.min(5, state.dangerLevel+1);
+    saveState(); updateHUD();
+    narrate("자물쇠 금속음 — 복도에 작게 울린다. (위험도 +1)", 2400);
+    setTimeout(()=>{ kpClear(); }, 800);
+  }
+}
+
+/* 환풍구 */
+$("vent").addEventListener("click",()=>{
+  if(!$("vent").classList.contains("active")) return;
+  playSound("vent", 0.7);
+  openModal("modalVent");
+  if(!state.collectedEvidence.includes("CLU_03_01")){
+    collectClue("CLU_03_01");
+    state.flags.rifleRecovered=true;
+    state.inventory.push("총기");
+    completeQuest("SQ03","SQ04");
+    state.dangerLevel = Math.min(5, state.dangerLevel+1);
+    // 김지우/이종혁 관물대 활성화 → B2/B3 진입 가능 신호
+    $("lockerKjw").classList.add("active");
+    $("lockerLjh").classList.add("active");
+    saveState(); updateHUD();
+  }
+});
+
+/* 출입문 → B0 */
+$("doorB0").addEventListener("click",()=>{
+  saveState();
+  $("transition").classList.add("on");
+  $("transMsg").innerHTML =
+    "▌ ENTERING B0<br>"+
+    "<span style='font-size:11px;color:#7a8a90;letter-spacing:3px;'>총기 보관함 복도</span>";
+  setTimeout(()=>{ window.location.href = "scene-b0.html"; }, 1400);
+});
+
+/* 수첩 */
+function renderNotebook(){
+  const body=$("nbBody");
+  if(state.notebookEntries.length===0){
+    body.innerHTML='<div class="nb-empty">아직 수집된 단서가 없다.</div>';
+    return;
+  }
+  body.innerHTML = state.notebookEntries.map(e=>`
+    <div class="nb-entry">
+      <div class="id">${e.id} · ${e.zone} · ${e.when}</div>
+      <div class="ttl">${e.title}</div>
+      <div class="body">${(e.body||"").replace(/\n/g,"<br>")}</div>
+    </div>
+  `).join("");
+}
+function toggleNotebook(){ $("notebook").classList.toggle("open"); }
+
+/* 초기화 — 진행 상태 복원 */
+(function init(){
+  state.currentZone="B1"; state.currentScene="B1";
+  // SQ02 가 이미 끝났다면 관물대 풀린 상태
+  if(state.completedQuests.includes("SQ02")){
+    const l=$("lockerLjc");
+    l.classList.remove("locked"); l.classList.add("unlocked");
+  }
+  // SQ02 완료 → 환풍구 활성
+  if(state.completedQuests.includes("SQ02") || state.flags.diaryRead){
+    $("vent").classList.add("active");
+  }
+  // SQ03 완료 → 김지우/이종혁 관물대 활성 (B2/B3 진입 가능 신호)
+  if(state.completedQuests.includes("SQ03") || state.flags.rifleRecovered){
+    $("lockerKjw").classList.add("active");
+    $("lockerLjh").classList.add("active");
+  }
+  saveState();
+  updateHUD();
+  renderNotebook();
+
+  // 진입 나레이션
+  setTimeout(()=>{
+    if(!state.completedQuests.includes("SQ02")){
+      narrate("00:30 — 생활관. 어둠. 두 명이 잠들어 있다. 이준철의 관물대 — 잠겨 있다.", 5400);
+    } else if(!state.completedQuests.includes("SQ03")){
+      narrate("환풍구가 — 빛을 받고 있다. 천장을 확인하라.", 4200);
+    } else {
+      narrate("이곳에서 — 더 할 일은 없다. 복도로 돌아간다.", 3800);
+    }
+  }, 600);
+
+  // 최종 지목 진입 가능 시 모달/아이콘 표시 (8단서 + 락커 열림 + finalAccusationUnlocked 모두 필요)
+  const REQUIRED_CLUES = ["CLU_00_01","CLU_01_02","CLU_02_02","CLU_03_01","CLU_04_01","CLU_04_02","CLU_05_01","CLU_05_02"];
+  const haveAllClues = REQUIRED_CLUES.every(id => state.collectedEvidence.includes(id));
+  const lockerOpened = state.flags && state.flags.lockerJhOpened === true;
+  if(state.finalAccusationUnlocked === true && haveAllClues && lockerOpened){
+    setTimeout(()=>{
+      $("modalFinal").classList.add("show");
+    }, 1400);
+    $("finalIcon").classList.add("show");
+  } else if(state.finalAccusationUnlocked === true && (!haveAllClues || !lockerOpened)){
+    // 아직 단서가 부족함 — 안내만 표시
+    const missing = REQUIRED_CLUES.filter(id => !state.collectedEvidence.includes(id)).length;
+    setTimeout(()=>{
+      if(!lockerOpened){
+        narrate("아직 — 이종혁의 관물대를 확인하지 않았다.", 4400);
+      } else {
+        narrate("아직 — " + missing + " 개의 단서가 더 필요하다. 모든 공간을 살펴라.", 4400);
+      }
+    }, 1600);
+  }
+})();
+
+// 최종 지목 모달 핸들러
+document.getElementById("btnFinalLater").addEventListener("click",()=>{
+  document.getElementById("modalFinal").classList.remove("show");
+});
+document.getElementById("btnFinalGo").addEventListener("click",()=>{
+  saveState();
+  document.getElementById("transition").classList.add("on");
+  document.getElementById("transMsg").innerHTML =
+    "▌ FINAL DEDUCTION<br><span style='font-size:11px;color:#7a8a90;letter-spacing:3px;'>22 시 의  공 백</span>";
+  setTimeout(()=>{ window.location.href = "scene-final.html"; }, 1400);
+});
+document.getElementById("finalIcon").addEventListener("click",()=>{
+  document.getElementById("modalFinal").classList.add("show");
+});
+
+/* HUD time tick */
+let mm=30;
+setInterval(()=>{
+  mm++; if(mm>=60) mm=30;
+  $("hudTime").textContent = `00 : ${String(mm).padStart(2,"0")}`;
+},5500);
+
+console.log("%c[ SCENE B1 ]","color:#b8d4e0;font-weight:bold;");
+console.log("state =", state);
+
+/* ===== NPC 대화 시스템 ===== */
+const DIALOGUE_DB = {
+  /* 이병 이준철 — SQ02 완료 후 (일기장 확보 후) */
+  "DLG_LJC_01":{
+    npc:"이병 이준철", portrait:"ljc",
+    text:"…저는 아무도 해칠 생각 없었습니다. 그냥, 잠깐 없어지고 싶었습니다.",
+    options:[
+      { text:"왜 총기였어?",            effect:{trust:1},     next:"DLG_LJC_02" },
+      { text:"누가 시켰어?",            effect:{aggression:1}, next:"DLG_LJC_03" },
+      { text:"아무 말 없이 총기를 회수한다", effect:{trust:1},     next:"END" }
+    ]
+  },
+  "DLG_LJC_02":{
+    npc:"이병 이준철", portrait:"ljc",
+    text:"그게 제일 가까이에 있었으니까요. 잡으면… 제가 여기서 사라질 수 있을 것 같아서요.",
+    options:[
+      { text:"일지를 본 사람이 있어", effect:{trust:1},     next:"END" },
+      { text:"그건 변명이야",        effect:{aggression:1}, next:"END" }
+    ]
+  },
+  "DLG_LJC_03":{
+    npc:"이병 이준철", portrait:"ljc",
+    text:"…아무도 시키지 않았습니다. 그건 — 제가 했습니다.",
+    options:[
+      { text:"정말 아무도?",     effect:{trust:1},     next:"END" },
+      { text:"거짓말 하지 마",   effect:{aggression:1}, next:"END" }
+    ]
+  },
+  /* 병장 김지우 — SQ04 완료 후 (영수증 확보 후) */
+  "DLG_KJW_01":{
+    npc:"병장 김지우", portrait:"kjw",
+    text:"종혁이가 부탁한 건 맞아. 근데 그 시간에 잠깐 나갔을 뿐이야. 별일 없을 줄 알았다.",
+    options:[
+      { text:"왜 자리를 비웠습니까?",  effect:{trust:1},     next:"DLG_KJW_02" },
+      { text:"방관한 거 아닙니까?",    effect:{aggression:1}, next:"DLG_KJW_03" },
+      { text:"영수증 시간을 보여준다", effect:{trust:1},     next:"END" }
+    ]
+  },
+  "DLG_KJW_02":{
+    npc:"병장 김지우", portrait:"kjw",
+    text:"PX에 잠깐 갔다 온 거야. 이준철이 진짜 그럴 줄은 몰랐지.",
+    options:[
+      { text:"그래서 아무것도 안 한 겁니까?", effect:{trust:1},     next:"END" },
+      { text:"그 말도 기록하겠습니다",         effect:{aggression:1}, next:"END" }
+    ]
+  },
+  "DLG_KJW_03":{
+    npc:"병장 김지우", portrait:"kjw",
+    text:"…그렇게까지 말할 건 없잖아. 난 그냥 — 별일 없을 줄 알았어.",
+    options:[
+      { text:"당신도 책임이 있습니다", effect:{aggression:1}, next:"END" }
+    ]
+  }
+};
+
+function startDialogue(rootId){
+  if(!DIALOGUE_DB[rootId]) return;
+  state.dialoguesSeen = state.dialoguesSeen || [];
+  if(!state.dialoguesSeen.includes(rootId)) state.dialoguesSeen.push(rootId);
+  showDialogueNode(rootId);
+  openModal("modalDialogue");
+  playSound("dialog-open", 0.6);
+}
+
+function showDialogueNode(nodeId){
+  if(nodeId === "END"){
+    setTimeout(()=>{
+      closeModal("modalDialogue");
+      narrate("…대화가 끝났다.", 2200);
+    }, 1400);
+    document.getElementById("dlgText").textContent = "…";
+    document.getElementById("dlgOptions").innerHTML = "";
+    return;
+  }
+  const node = DIALOGUE_DB[nodeId];
+  if(!node){ closeModal("modalDialogue"); return; }
+  document.getElementById("dlgNpcName").textContent = "▌ " + node.npc;
+  const p = document.getElementById("dlgPortrait");
+  p.className = "dlg-portrait " + node.portrait;
+  document.getElementById("dlgText").textContent = node.text;
+  const opts = document.getElementById("dlgOptions");
+  opts.innerHTML = "";
+  node.options.forEach((opt, i)=>{
+    const btn = document.createElement("button");
+    btn.className = "dlg-opt";
+    btn.textContent = (i+1) + ". " + opt.text;
+    btn.addEventListener("click", ()=>{
+      if(opt.effect.trust)      state.trust      = (state.trust||0) + opt.effect.trust;
+      if(opt.effect.aggression) state.aggression = (state.aggression||0) + opt.effect.aggression;
+      saveState();
+      updateDlgMeta();
+      showDialogueNode(opt.next);
+    });
+    opts.appendChild(btn);
+  });
+  updateDlgMeta();
+}
+function updateDlgMeta(){
+  document.getElementById("dlgTrust").textContent = state.trust || 0;
+  document.getElementById("dlgAgg").textContent   = state.aggression || 0;
+}
+
+
+/* ===== END_CAUGHT 전역 watcher ===== */
+function triggerCaughtEnding(){
+  playSound("caught", 0.9);
+  document.body.style.overflow="hidden";
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:9999999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ff2a3a;font-family:\"Nanum Myeongjo\",\"Batang\",serif;text-align:center;padding:40px;opacity:0;transition:opacity 1.2s;";
+  overlay.innerHTML =
+    "<div style=\"font-size:13px;letter-spacing:6px;color:#4a5560;margin-bottom:12px;\">END_CAUGHT</div>" +
+    "<div style=\"font-size:24px;letter-spacing:8px;color:#ff2a3a;text-shadow:0 0 20px #ff2a3a;margin-bottom:30px;\">발 각  실 패</div>" +
+    "<div style=\"font-size:14px;line-height:2;color:#d6e0e6;max-width:600px;letter-spacing:1px;\">소음이 너무 컸다.<br>생활관 불이 켜지고, 아무도 모르게 해결하려던 계획은 무너진다.</div>" +
+    "<div style=\"margin-top:40px;font-size:11px;letter-spacing:4px;color:#4a5560;\">▶ 잠시 후 처음으로 돌아갑니다</div>";
+  document.body.appendChild(overlay);
+  setTimeout(function(){ overlay.style.opacity="1"; }, 50);
+  setTimeout(function(){
+    try{ localStorage.removeItem("mr_game_state"); }catch(e){}
+    window.location.href = "index.html";
+  }, 5500);
+}
+
+
+/* ===== P-CAESAR-02 한글 자음 카이사르 ===== */
+const CAESAR_DB = {
+  cipher: "오 퐈 휘 — 누퍼 풐 쑤히",
+  plain:  "도 와 줘 — 누가 좀 들어줘",
+  ans_shift: 5,
+  hint: "훈련일 D − 5"
+};
+let caesarShift = 0;
+
+function updateCaesarUI(){
+  document.getElementById("caesarShiftVal").textContent =
+    (caesarShift >= 0 ? "+" : "") + caesarShift;
+  const plainBox = document.getElementById("caesarPlain");
+  // 정답 시프트일 때만 평문 표시
+  if(caesarShift === -CAESAR_DB.ans_shift || caesarShift === (14 - CAESAR_DB.ans_shift)){
+    plainBox.textContent = CAESAR_DB.plain;
+    plainBox.style.color = "#1a0a00";
+  } else {
+    plainBox.textContent = "…";
+    plainBox.style.color = "#7a6a4a";
+  }
+}
+
+function openDiaryBack(){
+  caesarShift = 0;
+  document.getElementById("caesarResult").textContent = "";
+  document.getElementById("caesarResult").className = "caesar-result";
+  updateCaesarUI();
+  closeModal("modalDiary");
+  setTimeout(()=>openModal("modalCaesar"), 250);
+}
+
+document.getElementById("btnDiaryBack").addEventListener("click", openDiaryBack);
+document.getElementById("caesarMinus").addEventListener("click", ()=>{
+  caesarShift = (caesarShift - 1);
+  if(caesarShift < -13) caesarShift = -13;
+  updateCaesarUI();
+});
+document.getElementById("caesarPlus").addEventListener("click", ()=>{
+  caesarShift = (caesarShift + 1);
+  if(caesarShift > 13) caesarShift = 13;
+  updateCaesarUI();
+});
+document.getElementById("btnCaesarConfirm").addEventListener("click", ()=>{
+  const result = document.getElementById("caesarResult");
+  if(caesarShift === -CAESAR_DB.ans_shift || caesarShift === (14 - CAESAR_DB.ans_shift)){
+    playSound("caesar-decode", 0.7);
+    result.className = "caesar-result ok";
+    result.textContent = "▌ 해독 — 도와달라는 신호였다.";
+    if(!state.collectedEvidence.includes("CLU_02_03")){
+      CLUE_DB["CLU_02_03"] = {
+        title: "이준철 일기 뒷장 — 자음 카이사르 해독",
+        body : "평문: 도와줘 — 누가 좀 들어줘\\n살해 의도가 아닌 — 구조 신호였다."
+      };
+      collectClue("CLU_02_03");
+      state.flags.caesarDiaryDecoded = true;
+      state.trust = (state.trust || 0) + 1;
+      saveState(); updateHUD();
+    }
+    setTimeout(()=> closeModal("modalCaesar"), 2200);
+  } else {
+    result.className = "caesar-result fail";
+    result.textContent = "▌ 어긋난다 — 시프트를 다시 맞춰라.";
+    setTimeout(()=>{
+      result.className = "caesar-result";
+      result.textContent = "";
+    }, 1800);
+  }
+});
+
+/* ===== 초기 마운트 ===== */
+updateHUD();
+renderNotebook();
+saveState();
+
+</script>
+</body>
+</html>

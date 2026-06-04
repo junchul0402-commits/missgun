@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>B0 · 총기 보관함 복도 — 사라진 총기, 숨겨진 진실</title>
+<style>
+/* ============================================================
+   사라진 총기, 숨겨진 진실 — Scene B0
+   (총기 보관함 복도 / MQ0 + SQ01)
+   설계서: design/locations/b0-spec.md
+   참조 사진: REF-04 (보관함), REF-05 (복도), REF-06 (일지)
+   ============================================================ */
+:root{
+  --bg-0:#050709;
+  --bg-1:#0a1014;
+  --ink-dim:#4a5560;
+  --ink:#8a98a4;
+  --ink-hi:#d6e0e6;
+  --cyan-glow:#b8d4e0;
+  --cyan-deep:#4a6a78;
+  --red-rec:#ff2a3a;
+  --amber:#c89a5a;
+  --green-exit:#3ddc77;
+  --cabinet-green:#3a4a3a;
+  --cabinet-light:#5a6a5a;
+  --paper:#d8dce0;
+  --paper-shadow:#9aa0a4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+*, *::before, *::after { cursor: none !important; }
+
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  background:#000;color:var(--ink);
+  font-family:"Consolas","Courier New","D2Coding","Apple SD Gothic Neo","Malgun Gothic",monospace;
+  cursor:none;user-select:none;
+  -webkit-font-smoothing:antialiased;line-height:1.45;
+}
+
+/* ===== 1. 베이스 코리더 (CSS art) ===== */
+#scene-root{
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 65% 60%, #1a242c 0%, #0a1014 50%, #02060a 95%),
+    linear-gradient(180deg,#06090c 0%,#040608 100%);
+  perspective:1100px;
+  z-index:1;
+}
+
+/* 천장 + 바닥 (원근감) */
+.ceiling, .floor{
+  position:absolute;left:0;right:0;pointer-events:none;
+  background:linear-gradient(180deg,#0c1418 0%,#06090c 100%);
+}
+.ceiling{
+  top:0;height:32%;
+  transform-origin:bottom;
+  transform:rotateX(58deg);
+  background:
+    repeating-linear-gradient(90deg,#0c1418 0,#0c1418 80px,#0e1620 80px,#0e1620 82px),
+    linear-gradient(180deg,#0a1218 0%,#06090c 100%);
+  box-shadow:inset 0 -30px 60px #000;
+}
+.floor{
+  bottom:0;height:42%;
+  transform-origin:top;
+  transform:rotateX(-58deg);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%,#1a2228 0%,#0a1014 60%,#040608 100%);
+  box-shadow:inset 0 30px 90px #000;
+}
+/* 테라조 점박이 */
+.floor::after{
+  content:"";position:absolute;inset:0;
+  background-image:
+    radial-gradient(rgba(180,200,210,0.12) 1px,transparent 1.5px),
+    radial-gradient(rgba(180,200,210,0.08) 1px,transparent 1.5px);
+  background-size:14px 14px,21px 21px;
+  background-position:0 0,7px 7px;
+  opacity:0.55;
+}
+
+/* 좌우 벽 라인 (원근) */
+.wall-left, .wall-right{
+  position:absolute;top:32%;bottom:42%;
+  background:
+    linear-gradient(90deg,rgba(20,28,36,0.9) 0%,rgba(8,12,16,0.4) 100%);
+  pointer-events:none;
+}
+.wall-left{left:0;width:34%;clip-path:polygon(0 0,100% 18%,100% 82%,0 100%)}
+.wall-right{right:0;width:32%;clip-path:polygon(100% 0,0 18%,0 82%,100% 100%);
+  background:linear-gradient(270deg,rgba(20,28,36,0.9) 0%,rgba(8,12,16,0.4) 100%);}
+
+/* 복도 끝 — 어둠으로 사라짐, 작은 점등(EXIT) */
+.vanish{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:160px;height:120px;
+  background:radial-gradient(ellipse,#1a2228 0%,#040608 80%);
+  border-radius:6px;
+  pointer-events:none;
+}
+.exit-sign{
+  position:absolute;left:52%;top:34%;
+  width:34px;height:14px;
+  background:#0a1a12;
+  border:1px solid #1a3a26;
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;letter-spacing:1px;color:var(--green-exit);
+  box-shadow:0 0 12px rgba(61,220,119,0.55),0 0 26px rgba(61,220,119,0.18);
+  z-index:5;
+}
+.exit-sign::after{content:"EXIT"}
+
+/* 복도 끝 생활관 문 */
+.door-b1{
+  position:absolute;left:50%;top:46%;
+  transform:translate(-50%,-50%);
+  width:100px;height:140px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 8%,transparent 92%,rgba(0,0,0,0.4) 100%),
+    linear-gradient(180deg,#2a3a40 0%,#1a242a 50%,#0c1418 100%);
+  border:3px solid #4a5560;
+  border-radius:3px 3px 0 0;
+  z-index:6;
+  pointer-events:auto;
+  cursor:none;
+  box-shadow:
+    inset 0 0 24px rgba(0,0,0,0.7),
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    0 4px 10px rgba(0,0,0,0.7);
+  transition:box-shadow .3s,filter .3s;
+}
+.door-b1::before{
+  content:"생활관";position:absolute;left:50%;top:-22px;
+  transform:translateX(-50%);
+  font-size:10px;letter-spacing:3px;color:var(--ink-hi);
+  background:#1a2228;padding:3px 10px;border:1px solid #4a5560;
+  white-space:nowrap;
+}
+/* 도어 창 */
+.door-b1::after{
+  content:"";position:absolute;left:50%;top:16%;transform:translateX(-50%);
+  width:54%;height:30%;
+  background:linear-gradient(180deg,#1a2a36 0%,#0a1418 100%);
+  border:2px solid #2a3640;
+  box-shadow:inset 0 0 12px rgba(0,0,0,0.7);
+}
+.door-b1.locked{filter:brightness(0.55) saturate(0.4);cursor:not-allowed}
+.door-b1.active{
+  box-shadow:
+    inset 0 0 24px rgba(0,0,0,0.7),
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    0 4px 10px rgba(0,0,0,0.7),
+    0 0 28px rgba(184,212,224,0.5),
+    0 0 70px rgba(184,212,224,0.2);
+  animation:doorPulse 2.2s ease-in-out infinite;
+}
+@keyframes doorPulse{50%{box-shadow:0 0 36px rgba(184,212,224,0.7),0 0 80px rgba(184,212,224,0.3)}}
+
+/* 좌측 게시판 (배경) */
+.notice-board{
+  position:absolute;left:6%;top:32%;
+  width:120px;height:80px;
+  background:linear-gradient(180deg,#1a3a26 0%,#0c1f14 100%);
+  border:2px solid #244a30;
+  z-index:4;
+  pointer-events:none;
+}
+
+/* 우측 소화기 */
+.extinguisher{
+  position:absolute;right:18%;bottom:44%;
+  width:14px;height:38px;
+  background:linear-gradient(180deg,#8a1a1a 0%,#3a0808 100%);
+  border-radius:3px;
+  box-shadow:0 0 12px rgba(255,40,40,0.18);
+  z-index:5;
+  pointer-events:none;
+}
+.extinguisher::after{
+  content:"";position:absolute;left:50%;top:-6px;
+  transform:translateX(-50%);
+  width:6px;height:6px;background:#2a2a2a;border-radius:2px;
+}
+
+/* ===== 2. 총기 보관함 (좌측 전경) — REF-04 기반 ===== */
+.cabinet{
+  position:absolute;left:6%;top:26%;
+  width:30%;max-width:380px;height:62%;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 6%,transparent 94%,rgba(0,0,0,0.5) 100%),
+    linear-gradient(135deg,#6a7a6a 0%,var(--cabinet-light) 25%,var(--cabinet-green) 55%,#1a2418 100%);
+  border:3px solid #0a0e0a;
+  border-radius:3px;
+  box-shadow:
+    inset 0 0 50px rgba(0,0,0,0.75),
+    inset 0 3px 0 rgba(255,255,255,0.08),
+    inset 0 -3px 0 rgba(0,0,0,0.7),
+    0 8px 30px rgba(0,0,0,0.9),
+    8px 8px 30px rgba(0,0,0,0.55),
+    0 0 60px rgba(0,0,0,0.5);
+  z-index:10;
+  pointer-events:auto;
+  cursor:none;
+  transition:box-shadow .3s;
+}
+.cabinet:hover{
+  box-shadow:
+    inset 0 0 40px rgba(0,0,0,0.7),
+    0 8px 30px rgba(0,0,0,0.9),
+    0 0 60px rgba(184,212,224,0.45);
+}
+.cabinet::before{
+  content:"3소대 · 총기 보관함";position:absolute;left:50%;top:-22px;
+  transform:translateX(-50%);
+  font-size:9px;letter-spacing:2px;color:var(--ink-hi);
+  background:#0a1014;padding:3px 10px;border:1px solid #1a2418;
+  white-space:nowrap;
+}
+
+/* 보관함 문 (살짝 열림) */
+.cabinet-door{
+  position:absolute;left:-8%;top:0;
+  width:38%;height:100%;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 8%,transparent 92%,rgba(0,0,0,0.4) 100%),
+    linear-gradient(90deg,#1a2418 0%,#3a4a3a 50%,#5a6a5a 100%);
+  border:2px solid #050a05;
+  transform-origin:right center;
+  transform:rotateY(-52deg);
+  box-shadow:
+    inset 0 0 24px rgba(0,0,0,0.6),
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    8px 0 18px rgba(0,0,0,0.7);
+  display:flex;align-items:center;justify-content:center;
+}
+/* 문 안쪽 게시판 (총기 일지 영역 암시) */
+.cabinet-door::before{
+  content:"";position:absolute;left:18%;right:18%;top:24%;height:38%;
+  background:rgba(0,0,0,0.4);
+  border:1px dashed rgba(216,220,224,0.3);
+  pointer-events:none;
+}
+.cabinet-door .lock-lever{
+  position:absolute;right:-3px;top:46%;
+  width:16px;height:36px;
+  background:linear-gradient(180deg,#a0a0a0 0%,#5a5a5a 40%,#2a2a2a 100%);
+  border-radius:3px;
+  box-shadow:
+    0 0 8px rgba(255,200,100,0.4),
+    inset 1px 0 0 rgba(255,255,255,0.2),
+    inset -1px 0 0 rgba(0,0,0,0.4),
+    2px 2px 4px rgba(0,0,0,0.7);
+  /* 살짝 떠 있는 상태 */
+  transform:rotate(-12deg);
+}
+.cabinet-door .lock-lever::after{
+  content:"";position:absolute;left:50%;top:30%;transform:translateX(-50%);
+  width:8px;height:8px;background:#0a0a0a;border-radius:50%;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,0.2);
+}
+
+/* 보관함 내부 — 5칸 거치대 */
+.rack{
+  position:absolute;left:5%;right:5%;top:8%;bottom:8%;
+  background:#1a2418;
+  border:1px solid #0a1010;
+  display:flex;flex-direction:column;
+  padding:8px 6px;
+}
+.rack-header{
+  display:flex;justify-content:space-around;
+  border-bottom:1px solid #3a4a3a;
+  padding-bottom:4px;margin-bottom:8px;
+}
+.rack-header .lbl{
+  font-size:9px;letter-spacing:1px;
+  color:#d6dcc6;
+  background:#1a2418;
+  padding:1px 5px;
+  border:1px solid #3a4a3a;
+}
+.rack-slots{
+  flex:1;display:flex;justify-content:space-around;align-items:flex-end;
+  position:relative;
+}
+.slot{
+  position:relative;width:14%;height:100%;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.rifle{
+  width:10px;height:88%;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,0.12) 0%,transparent 30%,transparent 70%,rgba(0,0,0,0.5) 100%),
+    linear-gradient(180deg,
+      #2a2418 0%,#2a2418 12%,
+      #1a1a1a 14%,#1a1a1a 35%,
+      #3a3a3a 35%,#4a4a4a 45%,#3a3a3a 55%,
+      #1a1a1a 55%,#1a1a1a 100%);
+  border-radius:2px 2px 1px 1px;
+  box-shadow:
+    0 0 4px rgba(0,0,0,0.8),
+    inset -1px 0 0 rgba(0,0,0,0.5),
+    inset 1px 0 0 rgba(255,255,255,0.06);
+  position:relative;
+}
+/* 멜빵끈 (앞쪽) */
+.rifle::after{
+  content:"";position:absolute;left:-4px;top:30%;
+  width:18px;height:22px;
+  border:1.5px solid #3a3a3a;
+  border-radius:50% 50% 0 0;
+  border-bottom:none;
+  background:transparent;
+  box-shadow:0 1px 2px rgba(0,0,0,0.6);
+}
+/* 개머리판 (아래쪽) */
+.rifle::before{
+  content:"";position:absolute;left:-2px;right:-2px;bottom:0;height:10%;
+  background:linear-gradient(180deg,#2a2418 0%,#0a0608 100%);
+  border-radius:2px 2px 4px 4px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.8);
+}
+/* 빈 거치대 강조 */
+.slot.empty{
+  background:
+    radial-gradient(ellipse at center bottom,rgba(255,40,40,0.22) 0%,transparent 70%),
+    repeating-linear-gradient(45deg,rgba(255,40,40,0.06) 0px,rgba(255,40,40,0.06) 4px,transparent 4px,transparent 8px);
+  border-left:1px dashed rgba(255,40,40,0.3);
+  border-right:1px dashed rgba(255,40,40,0.3);
+}
+.slot.empty::before{
+  content:"01-3";position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  color:#ff4a4a;font-size:11px;letter-spacing:2px;font-weight:bold;
+  text-shadow:0 0 8px rgba(255,40,40,0.9);
+  opacity:0;transition:opacity .6s;
+}
+.cabinet.opened .slot.empty::before{opacity:1}
+.slot.empty::after{
+  content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:14px;height:3px;background:rgba(255,40,40,0.4);
+  box-shadow:0 0 6px rgba(255,40,40,0.6);
+}
+
+/* 보관함 클로즈업 모달이 열리기 전엔 내용물이 흐릿하게 */
+.cabinet:not(.opened) .rack{filter:brightness(0.6) blur(0.5px)}
+
+/* ===== 3. 비상등 ===== */
+.emerg-light{
+  position:absolute;left:40%;top:24%;
+  width:52px;height:24px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.3) 0%,transparent 30%),
+    linear-gradient(180deg,#e8f0f4 0%,#9aa8a8 60%,#6a7480 100%);
+  border:1.5px solid #2a3640;
+  border-radius:3px;
+  box-shadow:
+    0 0 14px rgba(192,232,224,0.6),
+    0 0 38px rgba(192,232,224,0.18),
+    inset 0 2px 0 rgba(255,255,255,0.3),
+    inset 0 -2px 4px rgba(0,0,0,0.4),
+    0 3px 5px rgba(0,0,0,0.7);
+  z-index:7;
+  pointer-events:auto;
+  cursor:none;
+  transition:box-shadow .3s,transform .3s;
+}
+/* 픽토그램 (좌:사람 우:화살표) */
+.emerg-light::after{
+  content:"";position:absolute;left:6%;right:6%;top:22%;bottom:22%;
+  background:
+    radial-gradient(circle at 18% 50%, #fff 2.5px, transparent 3px),
+    linear-gradient(90deg,#3ddc77 0%,#3ddc77 40%,transparent 40%,transparent 100%);
+}
+/* 위쪽 점등부 (작은 LED) */
+.emerg-light::before{
+  content:"";position:absolute;left:50%;top:-3px;transform:translateX(-50%);
+  width:6px;height:3px;
+  background:radial-gradient(ellipse,#fff 0%,#9aa8a8 80%);
+  border-radius:50% 50% 0 0;
+  box-shadow:0 0 6px rgba(192,232,224,0.7);
+}
+.emerg-light.active{
+  box-shadow:0 0 22px rgba(192,232,224,0.95),0 0 56px rgba(192,232,224,0.4);
+  animation:lightPulse 1.6s ease-in-out infinite;
+  cursor:pointer;
+}
+.emerg-light.dimmed{opacity:0.45;pointer-events:none}
+@keyframes lightPulse{50%{box-shadow:0 0 34px rgba(192,232,224,1),0 0 80px rgba(192,232,224,0.55)}}
+
+/* ===== 4. 천장 형광등 (깜빡임) ===== */
+.fluorescent{
+  position:absolute;left:36%;top:0;
+  width:30%;height:14px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.4) 0%,transparent 25%),
+    linear-gradient(180deg,#e8f4f6 0%,#b8d4e0 30%,#7a98a8 80%,#3a5566 100%);
+  border-radius:0 0 4px 4px;
+  border:1px solid #2a3640;border-top:none;
+  box-shadow:
+    0 0 30px rgba(184,212,224,0.45),
+    0 0 100px rgba(184,212,224,0.2),
+    inset 0 -2px 4px rgba(0,0,0,0.3);
+  z-index:6;pointer-events:none;
+  animation:flicker 6.2s infinite steps(1,end);
+}
+/* 형광등 양 끝 캡 (전극) */
+.fluorescent::before{
+  content:"";position:absolute;left:0;top:0;width:10px;height:100%;
+  background:linear-gradient(180deg,#3a4650 0%,#1a2228 100%);
+  border-radius:0 0 0 4px;
+  box-shadow:inset -1px 0 2px rgba(0,0,0,0.5);
+}
+.fluorescent::after{
+  content:"";position:absolute;right:0;top:0;width:10px;height:100%;
+  background:linear-gradient(180deg,#3a4650 0%,#1a2228 100%);
+  border-radius:0 0 4px 0;
+  box-shadow:inset 1px 0 2px rgba(0,0,0,0.5);
+}
+@keyframes flicker{
+  0%,18%,22%,25%,60%,62%,64%,100%{opacity:.92;filter:brightness(1)}
+  19%,21%,24%{opacity:.05;filter:brightness(.4)}
+  61%,63%{opacity:.18;filter:brightness(.5)}
+  85%{opacity:.6;filter:brightness(.8)}
+}
+
+/* ===== 5. VHS 효과 ===== */
+.scanlines{
+  position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom,
+    rgba(255,255,255,0.018) 0,rgba(255,255,255,0.018) 1px,
+    transparent 2px,transparent 3px);
+  mix-blend-mode:overlay;opacity:0.6;
+}
+.vhs-noise{
+  position:fixed;inset:-10%;z-index:51;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.6  0 0 0 0 0.5  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size:300px 300px;opacity:0.08;mix-blend-mode:screen;
+  animation:noiseShift 0.18s steps(2) infinite;
+}
+@keyframes noiseShift{
+  0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-3%)}
+}
+.vignette{
+  position:fixed;inset:0;pointer-events:none;z-index:52;
+  box-shadow:inset 0 0 220px 80px rgba(0,0,0,0.85);
+}
+
+/* ===== 6. 손전등 + 조준점 ===== */
+#flashlight{
+  position:fixed;left:50%;top:50%;width:520px;height:520px;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at center,
+    rgba(220,235,245,0.18) 0%,rgba(160,200,225,0.10) 30%,rgba(0,0,0,0) 60%);
+  filter:blur(2px);z-index:40;mix-blend-mode:screen;transition:opacity .4s;
+}
+#flashlight.off{opacity:0}
+#reticle{
+  position:fixed;left:0;top:0;width:22px;height:22px;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:99999;
+}
+#reticle::before,#reticle::after{
+  content:"";position:absolute;background:var(--cyan-glow);box-shadow:0 0 6px var(--cyan-glow);
+}
+#reticle::before{left:50%;top:0;width:1px;height:100%;transform:translateX(-50%)}
+#reticle::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%)}
+
+/* ===== 7. HUD ===== */
+.hud{
+  position:fixed;z-index:100;color:var(--ink-hi);
+  font-size:12px;letter-spacing:1.6px;
+  text-shadow:0 0 6px rgba(0,0,0,0.9),0 0 2px rgba(0,0,0,0.9);
+}
+.hud.tl{top:18px;left:22px}
+.hud.tr{top:18px;right:22px;text-align:right}
+.hud.bl{bottom:22px;left:22px}
+.hud.br{bottom:22px;right:22px;text-align:right}
+.hud .label{color:var(--ink-dim);margin-right:6px}
+.hud .value{color:var(--cyan-glow)}
+.rec-dot{
+  display:inline-block;width:9px;height:9px;background:var(--red-rec);
+  border-radius:50%;box-shadow:0 0 10px var(--red-rec);
+  margin-right:8px;vertical-align:middle;
+  animation:rec-blink 1.1s steps(2,start) infinite;
+}
+@keyframes rec-blink{50%{opacity:0}}
+.battery-bar{
+  display:inline-block;width:110px;height:6px;border:1px solid var(--ink-dim);
+  margin-left:8px;vertical-align:middle;position:relative;
+}
+.battery-bar::after{
+  content:"";position:absolute;left:1px;top:1px;bottom:1px;width:86%;
+  background:linear-gradient(90deg,var(--cyan-glow),var(--cyan-deep));
+  box-shadow:0 0 6px var(--cyan-glow);
+}
+.danger-meter{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.danger-meter .tick{width:10px;height:6px;background:#1a1f23;border:1px solid #353c42}
+.danger-meter .tick.on{background:var(--red-rec);box-shadow:0 0 6px var(--red-rec)}
+
+/* ===== 8. 퀘스트 배너 (상단 중앙) ===== */
+.quest-banner{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:99;
+  background:rgba(5,8,12,0.7);
+  border:1px solid rgba(184,212,224,0.22);
+  padding:8px 24px;font-size:12px;letter-spacing:4px;
+  color:var(--cyan-glow);
+  text-shadow:0 0 8px rgba(0,0,0,0.9);
+  backdrop-filter:blur(2px);
+}
+.quest-banner .qid{color:var(--ink-dim);margin-right:8px;letter-spacing:2px}
+
+/* ===== 9. 나레이션 자막 ===== */
+.narration{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:98;
+  max-width:680px;text-align:center;
+  background:rgba(5,8,12,0.75);
+  border-left:2px solid var(--cyan-glow);
+  border-right:2px solid var(--cyan-glow);
+  padding:14px 24px;font-size:14px;line-height:1.8;
+  color:var(--ink-hi);letter-spacing:1px;
+  opacity:0;transition:opacity .5s;
+  pointer-events:none;
+}
+.narration.show{opacity:1}
+
+/* ===== 10. 모달 (보관함 / 일지) ===== */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.78);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  position:relative;
+  background:#0a1014;
+  border:1px solid rgba(184,212,224,0.25);
+  box-shadow:0 0 60px rgba(0,0,0,0.9),0 0 100px rgba(184,212,224,0.12);
+  max-width:880px;width:88%;max-height:88vh;overflow:auto;
+}
+.modal-close{
+  position:absolute;top:10px;right:14px;
+  width:28px;height:28px;
+  background:transparent;border:1px solid var(--ink-dim);
+  color:var(--ink-hi);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--ink-dim);color:#000}
+.modal-title{
+  padding:14px 24px;border-bottom:1px solid rgba(184,212,224,0.18);
+  font-size:13px;letter-spacing:4px;color:var(--cyan-glow);
+}
+.modal-body{padding:24px}
+
+/* === 보관함 클로즈업 모달 === */
+#modalCabinet .cab-big{
+  width:520px;max-width:100%;
+  margin:0 auto;
+  background:linear-gradient(135deg,var(--cabinet-light) 0%,var(--cabinet-green) 50%,#1a2418 100%);
+  border:3px solid #1a2418;
+  padding:18px;
+  position:relative;
+  box-shadow:inset 0 0 40px rgba(0,0,0,0.7);
+}
+#modalCabinet .cab-rack{
+  background:#0a1010;
+  border:1px solid #0a1010;
+  padding:10px;
+}
+#modalCabinet .cab-header{
+  display:flex;justify-content:space-around;
+  border-bottom:1px solid #3a4a3a;padding-bottom:6px;margin-bottom:12px;
+}
+#modalCabinet .cab-header .lbl{
+  font-size:11px;letter-spacing:1px;color:#d6dcc6;
+  background:#1a2418;padding:3px 9px;border:1px solid #3a4a3a;cursor:pointer;
+}
+#modalCabinet .cab-header .lbl.empty{
+  color:#ff4a4a;border-color:#6b2a2a;
+  box-shadow:0 0 10px rgba(255,40,40,0.5);
+}
+#modalCabinet .cab-slots{
+  display:flex;justify-content:space-around;align-items:flex-end;
+  height:220px;position:relative;
+}
+#modalCabinet .cab-slot{
+  width:14%;height:100%;display:flex;align-items:flex-end;justify-content:center;
+  position:relative;cursor:pointer;
+  transition:background .3s;
+}
+#modalCabinet .cab-slot:hover{background:rgba(184,212,224,0.06)}
+#modalCabinet .cab-slot.empty{
+  background:radial-gradient(ellipse at center bottom,rgba(255,40,40,0.22) 0%,transparent 70%);
+  cursor:pointer;
+}
+#modalCabinet .cab-slot.empty::after{
+  content:"빈 거치대";position:absolute;left:50%;top:40%;
+  transform:translate(-50%,-50%);
+  color:#ff4a4a;font-size:11px;letter-spacing:2px;
+  text-shadow:0 0 8px rgba(255,40,40,0.8);
+  white-space:nowrap;
+}
+#modalCabinet .big-rifle{
+  width:14px;height:90%;
+  background:linear-gradient(180deg,#1a1a1a 0%,#3a3a3a 30%,#1a1a1a 100%);
+  border-radius:2px;
+  box-shadow:0 0 6px rgba(0,0,0,0.8);
+  position:relative;
+}
+#modalCabinet .big-rifle::after{
+  content:"";position:absolute;left:-5px;top:28%;
+  width:24px;height:30px;
+  border:1.5px solid #3a3a3a;border-bottom:none;border-radius:50% 50% 0 0;
+}
+/* 자물쇠 / 일지 클릭 영역 */
+#modalCabinet .cab-lock{
+  position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:30px;height:50px;
+  background:linear-gradient(180deg,#8a8a8a 0%,#3a3a3a 100%);
+  border:1px solid #1a1a1a;border-radius:3px;
+  cursor:pointer;transition:box-shadow .3s,transform .3s;
+}
+#modalCabinet .cab-lock:hover{box-shadow:0 0 16px rgba(255,200,100,0.7);transform:translateY(-50%) rotate(-8deg)}
+#modalCabinet .cab-lock.checked{box-shadow:0 0 16px rgba(184,212,224,0.7)}
+#modalCabinet .cab-lock::after{
+  content:"";position:absolute;left:50%;top:8px;
+  transform:translateX(-50%);
+  width:60%;height:50%;
+  border:3px solid #1a1a1a;border-bottom:none;border-radius:50% 50% 0 0;
+}
+
+#modalCabinet .cab-log{
+  position:absolute;right:-180px;top:50%;
+  transform:translateY(-50%) rotate(2deg);
+  width:140px;height:180px;
+  background:var(--paper);
+  border:1px solid var(--paper-shadow);
+  box-shadow:0 4px 14px rgba(0,0,0,0.7);
+  padding:8px;
+  cursor:pointer;
+  display:none;
+}
+#modalCabinet .cab-log.show{display:block}
+#modalCabinet .cab-log::before{
+  content:"총기 관리 일지";display:block;
+  font-size:9px;font-weight:bold;color:#1a1a1a;
+  text-align:center;letter-spacing:1px;
+  border-bottom:1px solid #5a5a5a;padding-bottom:3px;margin-bottom:5px;
+}
+#modalCabinet .cab-log::after{
+  content:"클릭";position:absolute;left:50%;top:55%;
+  transform:translate(-50%,-50%);
+  color:var(--cyan-glow);font-size:10px;letter-spacing:2px;
+  background:rgba(5,8,12,0.85);padding:3px 8px;
+  text-shadow:0 0 6px var(--cyan-glow);
+  pointer-events:none;
+  animation:hintPulse 1.4s ease-in-out infinite;
+}
+@keyframes hintPulse{50%{opacity:0.4}}
+#modalCabinet .cab-log:hover{box-shadow:0 4px 22px rgba(184,212,224,0.55)}
+
+/* 보관함 모달 액션 영역 */
+.cab-actions{
+  margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+}
+
+/* === 일지 모달 === */
+#modalLog .log-paper{
+  background:#e8ecf0;
+  color:#1a1a1a;
+  padding:30px 36px;
+  margin:0 auto;max-width:720px;
+  box-shadow:0 0 40px rgba(0,0,0,0.6);
+  position:relative;
+  font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+#modalLog .log-title{
+  text-align:center;font-size:22px;font-weight:bold;
+  letter-spacing:8px;margin-bottom:14px;color:#1a1a1a;
+}
+#modalLog .log-meta{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:#1a1a1a;margin-bottom:14px;
+}
+#modalLog table.log-tbl{
+  width:100%;border-collapse:collapse;font-size:12px;
+}
+#modalLog table.log-tbl th,
+#modalLog table.log-tbl td{
+  border:1px solid #6a7280;
+  padding:5px 8px;text-align:center;color:#1a1a1a;
+}
+#modalLog table.log-tbl th{background:#d4d8dc;font-weight:bold;letter-spacing:1px}
+#modalLog table.log-tbl td.sign{
+  font-family:"Malgun Gothic",sans-serif;
+  font-style:italic;font-size:13px;
+}
+#modalLog table.log-tbl tr.gap td{color:#444;font-weight:bold}
+#modalLog table.log-tbl tr.redacted td{position:relative}
+#modalLog table.log-tbl tr.redacted td.spec::after{
+  content:"";position:absolute;left:4%;right:4%;top:30%;bottom:30%;
+  background:#1a1a1a;
+  transition:opacity 1.2s;
+  z-index:2;
+}
+#modalLog .log-tbl.revealed tr.redacted td.spec::after{opacity:0}
+#modalLog .log-tbl.revealed tr.redacted td.spec{
+  color:#3a1a1a;font-weight:bold;
+  background:radial-gradient(ellipse at center,rgba(120,220,180,0.4) 0%,transparent 75%);
+  animation:revealGlow 1.6s ease-out;
+}
+@keyframes revealGlow{
+  0%{background:radial-gradient(ellipse at center,rgba(120,220,180,0.95) 0%,transparent 75%)}
+  100%{background:radial-gradient(ellipse at center,rgba(120,220,180,0.3) 0%,transparent 75%)}
+}
+/* 비상등 가이드 */
+#modalLog .light-hint{
+  margin-top:18px;padding:12px 18px;
+  background:rgba(184,212,224,0.08);
+  border:1px dashed rgba(184,212,224,0.35);
+  color:var(--cyan-glow);font-size:12px;letter-spacing:2px;
+  text-align:center;
+}
+#modalLog .light-hint.done{display:none}
+
+/* === 선택 모달 (EVT_START 무전 vs 조사) === */
+#modalChoice .choice-body{padding:30px;text-align:center}
+#modalChoice .choice-body p{margin:12px 0;color:var(--ink-hi);line-height:1.9}
+#modalChoice .choice-row{display:flex;gap:16px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+
+/* ===== 11. 버튼 ===== */
+.btn{
+  cursor:pointer;background:rgba(5,8,12,0.7);
+  color:var(--ink-hi);border:1px solid var(--ink-dim);
+  padding:12px 22px;font-family:inherit;font-size:12px;letter-spacing:3px;
+  transition:all .15s ease;
+}
+.btn:hover{background:var(--cyan-glow);color:#060a0e;border-color:var(--cyan-glow);
+  box-shadow:0 0 18px rgba(184,212,224,0.5);}
+.btn.primary{border-color:var(--cyan-glow);color:var(--cyan-glow)}
+.btn.danger{border-color:#6b2a2a;color:#c08a8a}
+.btn.danger:hover{background:#6b2a2a;color:#fff;border-color:#6b2a2a;box-shadow:0 0 18px rgba(255,0,0,0.45)}
+
+/* ===== 12. 수첩 ===== */
+#notebook{
+  position:fixed;top:0;right:-360px;width:340px;height:100%;
+  background:rgba(5,8,12,0.96);
+  border-left:1px solid rgba(184,212,224,0.22);
+  z-index:200;
+  transition:right .35s ease;
+  display:flex;flex-direction:column;
+  backdrop-filter:blur(4px);
+}
+#notebook.open{right:0}
+#notebook header{
+  padding:14px 18px;
+  border-bottom:1px solid rgba(184,212,224,0.18);
+  display:flex;justify-content:space-between;align-items:center;
+  color:var(--cyan-glow);font-size:13px;letter-spacing:4px;
+}
+#notebook .nb-body{flex:1;overflow-y:auto;padding:14px 18px}
+#notebook .nb-entry{
+  margin-bottom:14px;padding:12px;
+  background:rgba(184,212,224,0.05);
+  border-left:2px solid var(--cyan-glow);
+}
+#notebook .nb-entry .id{
+  font-size:10px;letter-spacing:2px;color:var(--ink-dim);
+}
+#notebook .nb-entry .ttl{
+  font-size:12px;color:var(--ink-hi);margin:4px 0;letter-spacing:1px;
+}
+#notebook .nb-entry .body{font-size:11px;color:var(--ink);line-height:1.65}
+#notebook .nb-empty{color:var(--ink-dim);font-size:12px;text-align:center;padding:30px 0;letter-spacing:2px}
+
+/* ===== 13. 인벤토리 ===== */
+#inventory{
+  position:fixed;bottom:50px;left:50%;transform:translateX(-50%);z-index:97;
+  background:rgba(5,8,12,0.7);
+  border:1px solid rgba(184,212,224,0.18);
+  padding:8px 14px;
+  display:flex;gap:8px;
+  min-width:280px;justify-content:center;
+}
+#inventory .inv-slot{
+  width:42px;height:42px;
+  border:1px dashed rgba(184,212,224,0.25);
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--ink-dim);letter-spacing:1px;
+}
+
+/* ===== 14. 조작 안내 ===== */
+.hint-bar{
+  position:fixed;bottom:8px;left:0;right:0;text-align:center;
+  color:var(--ink-dim);font-size:10px;letter-spacing:3px;z-index:100;
+  text-shadow:0 0 6px rgba(0,0,0,0.95);
+}
+.key{
+  display:inline-block;border:1px solid var(--ink-dim);
+  padding:2px 6px;margin:0 4px;color:var(--ink-hi);
+  font-size:9px;background:rgba(5,8,12,0.5);
+}
+
+/* ===== 15. 전이 ===== */
+#transition{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,0.96);
+  opacity:0;pointer-events:none;transition:opacity .6s;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--cyan-glow);font-size:16px;letter-spacing:6px;
+}
+#transition.on{opacity:1;pointer-events:all}
+
+/* ===== 16. 모바일 ===== */
+@media (max-width: 720px){
+  body{cursor:auto}
+  #reticle,#flashlight{display:none}
+  .cabinet{width:46%}
+  .hint-bar{display:none}
+  .modal{width:96%}
+  #modalCabinet .cab-log{position:static;transform:none;width:auto;margin:18px auto 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     기본 씬 (코리더 + 보관함)
+     ============================================================ -->
+<div id="scene-root">
+  <div class="ceiling"></div>
+  <div class="floor"></div>
+  <div class="wall-left"></div>
+  <div class="wall-right"></div>
+
+  <div class="fluorescent"></div>
+  <div class="vanish"></div>
+  <div class="exit-sign"></div>
+
+  <div class="notice-board"></div>
+  <div class="extinguisher"></div>
+
+  <!-- 비상등 (H-LIGHT) -->
+  <div class="emerg-light dimmed" id="emergLight" title="비상등"></div>
+
+  <!-- 총기 보관함 (H-CABINET) -->
+  <div class="cabinet" id="cabinet" title="총기 보관함">
+    <div class="cabinet-door">
+      <div class="lock-lever"></div>
+    </div>
+    <div class="rack">
+      <div class="rack-header">
+        <span class="lbl">01-1</span>
+        <span class="lbl">01-2</span>
+        <span class="lbl">01-3</span>
+        <span class="lbl">01-4</span>
+        <span class="lbl">01-5</span>
+      </div>
+      <div class="rack-slots">
+        <div class="slot"><div class="rifle"></div></div>
+        <div class="slot"><div class="rifle"></div></div>
+        <div class="slot empty"></div>
+        <div class="slot"><div class="rifle"></div></div>
+        <div class="slot"><div class="rifle"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 복도 끝 생활관 문 (H-DOOR-B1) -->
+  <div class="door-b1 locked" id="doorB1" title="생활관"></div>
+</div>
+
+<!-- VHS 효과 레이어 -->
+<div class="scanlines"></div>
+<div class="vhs-noise"></div>
+<div class="vignette"></div>
+
+<!-- 손전등 + 조준점 -->
+<div id="flashlight"></div>
+<div id="reticle"></div>
+
+<!-- ============================================================
+     HUD
+     ============================================================ -->
+<div class="hud tl">
+  <div><span class="rec-dot"></span>REC ●  TAPE 04</div>
+</div>
+<div class="hud tr">
+  <div><span class="label">TIME</span><span class="value" id="hudTime">00 : 10</span></div>
+  <div style="margin-top:6px;"><span class="label">ZONE</span><span class="value">B0 · 보관함 복도</span></div>
+  <div style="margin-top:6px;"><span class="label">DATE</span><span class="value">2026 · 05 · 07</span></div>
+  <div style="margin-top:6px;"><span class="label">CAM</span><span class="value">SP-LP · AUTO</span></div>
+</div>
+<div class="hud bl">
+  <div><span class="label">BATTERY</span><span class="value">86%</span><span class="battery-bar"></span></div>
+</div>
+<div class="hud br">
+  <div>
+    <span class="label">DANGER</span>
+    <span class="danger-meter" id="dangerMeter">
+      <span class="tick"></span><span class="tick"></span><span class="tick"></span>
+      <span class="tick"></span><span class="tick"></span>
+    </span>
+  </div>
+  <div style="margin-top:6px;"><span class="label">EVIDENCE</span><span class="value" id="hudEvidence">0 / 7</span></div>
+  <div style="margin-top:6px;"><span class="label">QUEST</span><span class="value" id="hudQuest">MQ0 PROLOGUE</span></div>
+</div>
+
+<!-- 퀘스트 배너 -->
+<div class="quest-banner" id="questBanner">
+  <span class="qid" id="bannerId">MQ0</span>
+  <span id="bannerTitle">프롤로그 · 사라진 총기</span>
+</div>
+
+<!-- 나레이션 -->
+<div class="narration" id="narration"></div>
+
+<!-- 인벤토리 -->
+<div id="inventory">
+  <div class="inv-slot">EMPTY</div>
+  <div class="inv-slot">EMPTY</div>
+  <div class="inv-slot">EMPTY</div>
+  <div class="inv-slot">EMPTY</div>
+  <div class="inv-slot">EMPTY</div>
+</div>
+
+<!-- 조작 안내 -->
+<div class="hint-bar">
+  <span class="key">CLICK</span> 핫스팟 조사 ·
+  <span class="key">F</span> 손전등 ·
+  <span class="key">N</span> 수첩 ·
+  <span class="key">ESC</span> 닫기
+</div>
+
+<!-- ============================================================
+     수첩
+     ============================================================ -->
+<div id="notebook">
+  <header>
+    <span>▌ 수첩 · NOTEBOOK</span>
+    <button class="btn" style="padding:4px 10px;font-size:10px;letter-spacing:2px;" onclick="toggleNotebook()">닫기</button>
+  </header>
+  <div class="nb-body" id="nbBody">
+    <div class="nb-empty">아직 수집된 단서가 없다.</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     모달 — 보관함 클로즈업
+     ============================================================ -->
+<div class="modal-backdrop" id="modalCabinet">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalCabinet')">×</button>
+    <div class="modal-title">▌ 총기 보관함 · 클로즈업</div>
+    <div class="modal-body">
+      <div class="cab-big">
+        <!-- 자물쇠 -->
+        <div class="cab-lock" id="cabLock" title="자물쇠"></div>
+        <!-- 일지 (조사 시작 후 보임) -->
+        <div class="cab-log" id="cabLog" title="총기 관리 일지">
+          <div style="font-size:7px;line-height:1.3;color:#3a3a3a;">
+            00:00&nbsp;점검<br>01:00&nbsp;점검<br>02:00&nbsp;점검<br>
+            ...<br>22:00&nbsp;<span style="background:#1a1a1a;color:#1a1a1a;">━━━━</span><br>
+          </div>
+        </div>
+        <div class="cab-rack">
+          <div class="cab-header">
+            <span class="lbl">01-1</span>
+            <span class="lbl">01-2</span>
+            <span class="lbl empty">01-3</span>
+            <span class="lbl">01-4</span>
+            <span class="lbl">01-5</span>
+          </div>
+          <div class="cab-slots">
+            <div class="cab-slot"><div class="big-rifle"></div></div>
+            <div class="cab-slot"><div class="big-rifle"></div></div>
+            <div class="cab-slot empty" id="emptySlot"></div>
+            <div class="cab-slot"><div class="big-rifle"></div></div>
+            <div class="cab-slot"><div class="big-rifle"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cab-actions">
+        <button class="btn" onclick="closeModal('modalCabinet')">물러난다</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     모달 — 일지
+     ============================================================ -->
+<div class="modal-backdrop" id="modalLog">
+  <div class="modal" style="max-width:760px;">
+    <button class="modal-close" onclick="closeModal('modalLog')">×</button>
+    <div class="modal-title">▌ 총기 관리 일지</div>
+    <div class="modal-body" style="padding:18px;">
+      <div class="log-paper">
+        <div class="log-title">총기 관리 일지</div>
+        <div class="log-meta">
+          <span>작성일자 : <b>2026년 5월 7일 (목)</b></span>
+          <span>부대명 : <b>3소대</b></span>
+        </div>
+        <table class="log-tbl" id="logTbl">
+          <thead>
+            <tr>
+              <th style="width:15%;">시간</th>
+              <th style="width:20%;">점검 / 인계 / 인수</th>
+              <th style="width:10%;">인원</th>
+              <th style="width:30%;">특이사항</th>
+              <th style="width:25%;">확인 (서명)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>00:00</td><td>점검</td><td>3</td><td></td><td class="sign">병장 김지우</td></tr>
+            <tr><td>01:00</td><td>점검</td><td>3</td><td></td><td class="sign">상병 이종혁</td></tr>
+            <tr><td>02:00</td><td>점검</td><td>3</td><td></td><td class="sign">병장 김지우</td></tr>
+            <tr><td>03:00</td><td>점검</td><td>3</td><td></td><td class="sign">상병 이종혁</td></tr>
+            <tr><td>... </td><td>... </td><td>3</td><td></td><td class="sign">... </td></tr>
+            <tr><td>18:00</td><td>점검</td><td>3</td><td></td><td class="sign">병장 김지우</td></tr>
+            <tr><td>19:00</td><td>점검</td><td>3</td><td></td><td class="sign">상병 이종혁</td></tr>
+            <tr><td>20:00</td><td>점검</td><td>3</td><td></td><td class="sign">병장 김지우</td></tr>
+            <tr class="redacted">
+              <td>22:00</td><td>점검</td><td>3</td>
+              <td class="spec">이준철 이병 보관함 접근 / 당직 이종혁</td>
+              <td class="sign">상병 이종혁</td>
+            </tr>
+            <tr class="gap"><td>23:00</td><td>점검</td><td>3</td><td></td><td class="sign">병장 김지우</td></tr>
+            <tr class="gap"><td>23:00</td><td>점검</td><td>3</td><td></td><td class="sign">상병 이종혁</td></tr>
+          </tbody>
+        </table>
+        <div class="light-hint" id="lightHint">
+          ※ 한 줄이 검게 덧칠되어 있다. 어두운 종이 위 — <b>비상등</b> 아래에서 비춰 보면 어떨까?
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     모달 — 선택 (EVT_START)
+     ============================================================ -->
+<div class="modal-backdrop" id="modalChoice">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-title">▌ 결정의 순간</div>
+    <div class="choice-body">
+      <p>총기 한 정이 사라졌다.</p>
+      <p>외부 침입 흔적은 없다 — 범인은 이 안에 있다.</p>
+      <p style="color:var(--cyan-glow);">내일은 휴가다. 보고하면, 모든 것이 끝난다.</p>
+      <div class="choice-row">
+        <button class="btn danger" onclick="chooseReport()">
+          ⚠ 무전기로 보고한다
+        </button>
+        <button class="btn primary" onclick="chooseInvestigate()">
+          ▶ 혼자 조사한다
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 전이 -->
+<div id="transition"><div id="transMsg">▌ TAPE LOADING</div></div>
+
+<!-- ============================================================
+     SCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   WebAudio 합성 사운드 (외부 mp3 없이 동작)
+   ============================================================ */
+const _AC = (window.AudioContext || window.webkitAudioContext);
+const audioCtx = _AC ? new _AC() : null;
+let _bgmStarted = false;
+
+const _SOUND_PRESETS = {
+  click:          { freq:1200, dur:0.04, type:"square",   gain:0.04 },
+  clue:           { freq:880,  dur:0.35, type:"triangle", gain:0.14, sweep:1760 },
+  door:           { freq:140,  dur:0.55, type:"sawtooth", gain:0.12, sweep:70 },
+  "keypad-right": { freq:1320, dur:0.18, type:"sine",     gain:0.18, sweep:2200 },
+  "keypad-wrong": { freq:180,  dur:0.28, type:"sawtooth", gain:0.16, sweep:90 },
+  vent:           { freq:90,   dur:0.7,  type:"sawtooth", gain:0.12 },
+  "light-reveal": { freq:600,  dur:0.5,  type:"sine",     gain:0.13, sweep:1320 },
+  "dialog-open":  { freq:520,  dur:0.22, type:"sine",     gain:0.10, sweep:680 },
+  match:          { freq:660,  dur:0.45, type:"sine",     gain:0.18, sweep:1000 },
+  "caesar-decode":{ freq:520,  dur:0.65, type:"triangle", gain:0.16, sweep:1040 },
+  caught:         { freq:160,  dur:1.4,  type:"sawtooth", gain:0.25, sweep:60 },
+  ending:         { freq:220,  dur:1.6,  type:"triangle", gain:0.20, sweep:110 }
+};
+
+function playSound(name, vol){
+  if(!audioCtx) return;
+  vol = vol == null ? 1.0 : vol;
+  try{ if(audioCtx.state === "suspended") audioCtx.resume(); }catch(e){}
+  const p = _SOUND_PRESETS[name] || _SOUND_PRESETS.click;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = p.type;
+  osc.frequency.setValueAtTime(p.freq, now);
+  if(p.sweep){
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.sweep), now + p.dur*0.75);
+  }
+  const peak = Math.max(0.0001, p.gain * vol);
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(peak, now + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + p.dur + 0.05);
+}
+
+function startBgm(){
+  if(!audioCtx || _bgmStarted) return;
+  _bgmStarted = true;
+  try{ if(audioCtx.state === "suspended") audioCtx.resume(); }catch(e){}
+  const now = audioCtx.currentTime;
+  const filt = audioCtx.createBiquadFilter();
+  filt.type = "lowpass"; filt.frequency.value = 320;
+  const bgmGain = audioCtx.createGain();
+  bgmGain.gain.setValueAtTime(0.0001, now);
+  bgmGain.gain.linearRampToValueAtTime(0.06, now + 3.5);
+  const d1 = audioCtx.createOscillator(); d1.type = "sine"; d1.frequency.value = 55;
+  const d2 = audioCtx.createOscillator(); d2.type = "sine"; d2.frequency.value = 82.41;
+  const d3 = audioCtx.createOscillator(); d3.type = "triangle"; d3.frequency.value = 110;
+  const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.13;
+  const lfoG = audioCtx.createGain(); lfoG.gain.value = 3.0;
+  lfo.connect(lfoG); lfoG.connect(d2.detune);
+  d1.connect(filt); d2.connect(filt); d3.connect(filt);
+  filt.connect(bgmGain); bgmGain.connect(audioCtx.destination);
+  d1.start(); d2.start(); d3.start(); lfo.start();
+}
+
+document.addEventListener("click", function(){ startBgm(); playSound("click", 1.0); });
+document.addEventListener("keydown", function(){ startBgm(); });
+
+
+
+/* ====================================================
+   game state (localStorage 공유: index.html 과 동일 키)
+   ==================================================== */
+const STATE_KEY = "mr_game_state";
+
+const defaultState = {
+  currentZone:"B0", currentScene:"B0",
+  activeQuest:"MQ0",
+  dangerLevel:0, timeSlot:"00:10",
+  collectedEvidence:[], completedQuests:[],
+  flags:{
+    investigationStarted:false,
+    logExamined:false,
+    lightUsed:false,
+    rifleRecovered:false,
+    timelineReconstructed:false,
+    reported:false
+  },
+  notebookEntries:[], inventory:[],
+  trust:0, aggression:0,
+  selectedSuspect:"NONE",
+  finalAccusationUnlocked:false,
+  flashlightOn:true
+};
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STATE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(defaultState));
+    const s = JSON.parse(raw);
+    // merge defaults
+    return Object.assign({}, defaultState, s, { flags: Object.assign({}, defaultState.flags, s.flags||{}) });
+  }catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+}
+function saveState(){
+  state.currentScene = "B0"; state.currentZone = "B0";
+  try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){}
+  // END_CAUGHT — dangerLevel >= 5 시 자동 트리거 (한 번만)
+  if(state.dangerLevel >= 5 && !state.flags._caughtFired){
+    state.flags._caughtFired = true;
+    try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){}
+    triggerCaughtEnding();
+    return;
+  }
+}
+
+/* ====================================================
+   단서 / 퀘스트 DB (DB 시트와 1:1)
+   ==================================================== */
+const CLUE_DB = {
+  "CLU_00_01":{
+    title:"보관함 자물쇠가 잠겨 있지 않다",
+    body:"보관함 한 칸이 비어 있다. 외부 침입 흔적은 없다."
+  },
+  "CLU_01_01":{
+    title:"총기 일지의 수정액 흔적",
+    body:"오늘 날짜 페이지 — 22:00 구간 특이사항 칸이 통째로 검게 덧칠되어 있다. 위 서명은 '상병 이종혁'."
+  },
+  "CLU_01_02":{
+    title:"덧칠 아래 원본 기록",
+    body:"비상등 빛에 비추자 떠오른 문장: \"이준철 이병 보관함 접근 / 당직 이종혁\"."
+  }
+};
+const QUEST_DB = {
+  "MQ0":{ id:"MQ0", title:"프롤로그 · 사라진 총기" },
+  "MQ1":{ id:"MQ1", title:"메인 · 날이 밝기 전에" },
+  "SQ01":{ id:"SQ01", title:"SQ01 · 지워진 기록" },
+  "SQ02":{ id:"SQ02", title:"SQ02 · 잠긴 관물대" }
+};
+
+/* ====================================================
+   DOM refs
+   ==================================================== */
+const $ = (id)=>document.getElementById(id);
+const cabinet = $("cabinet");
+const cabLock = $("cabLock");
+const cabLog  = $("cabLog");
+const emptySlot = $("emptySlot");
+const emergLight = $("emergLight");
+const doorB1 = $("doorB1");
+const narration = $("narration");
+const flashlight = $("flashlight");
+const reticle = $("reticle");
+
+/* ====================================================
+   손전등 / 조준점
+   ==================================================== */
+document.addEventListener("mousemove",(e)=>{
+  flashlight.style.left = e.clientX+"px";
+  flashlight.style.top  = e.clientY+"px";
+  reticle.style.left = e.clientX+"px";
+  reticle.style.top  = e.clientY+"px";
+});
+
+/* ====================================================
+   키보드
+   ==================================================== */
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="f"||e.key==="F"){
+    state.flashlightOn = !state.flashlightOn;
+    flashlight.classList.toggle("off", !state.flashlightOn);
+  }
+  else if(e.key==="n"||e.key==="N"){ toggleNotebook(); }
+  else if(e.key==="Escape"){ closeAllModals(); }
+});
+
+/* ====================================================
+   나레이션
+   ==================================================== */
+let narrTimer=null;
+function narrate(text, ms=4200){
+  narration.innerHTML = text;
+  narration.classList.add("show");
+  clearTimeout(narrTimer);
+  narrTimer = setTimeout(()=>narration.classList.remove("show"), ms);
+}
+
+/* ====================================================
+   HUD 업데이트
+   ==================================================== */
+function updateHUD(){
+  $("hudEvidence").textContent = state.collectedEvidence.length+" / 7";
+  const q = QUEST_DB[state.activeQuest] || {id:"?",title:"?"};
+  $("hudQuest").textContent = (q.id==="MQ0"?"MQ0 PROLOGUE":q.id+" "+q.title.replace(/^[^·]+·\s*/,"").toUpperCase());
+  $("bannerId").textContent = q.id;
+  $("bannerTitle").textContent = q.title;
+  // danger meter
+  const ticks = $("dangerMeter").querySelectorAll(".tick");
+  ticks.forEach((t,i)=>t.classList.toggle("on", i < state.dangerLevel));
+}
+
+/* ====================================================
+   단서 획득
+   ==================================================== */
+function collectClue(id){
+  if(state.collectedEvidence.includes(id)) return;
+  state.collectedEvidence.push(id);
+  state.notebookEntries.push({
+    id, title:CLUE_DB[id].title, body:CLUE_DB[id].body,
+    when: state.timeSlot, zone:"B0"
+  });
+  saveState();
+  updateHUD();
+  renderNotebook();
+  flashClueToast(id);
+  playSound("clue", 0.65);
+}
+function flashClueToast(id){
+  narrate(`<span style="color:var(--cyan-glow);letter-spacing:3px;">▸ 새 단서</span> &nbsp; ${CLUE_DB[id].title}`, 3600);
+}
+
+/* ====================================================
+   퀘스트 완료
+   ==================================================== */
+function completeQuest(id, nextQuest){
+  if(!state.completedQuests.includes(id)) state.completedQuests.push(id);
+  if(nextQuest) state.activeQuest = nextQuest;
+  saveState();
+  updateHUD();
+  narrate(`<span style="color:var(--cyan-glow);">▌ 퀘스트 완료</span> · ${id}`,3000);
+}
+
+/* ====================================================
+   모달
+   ==================================================== */
+function openModal(id){ $(id).classList.add("show"); }
+function closeModal(id){ $(id).classList.remove("show"); }
+function closeAllModals(){
+  document.querySelectorAll(".modal-backdrop.show").forEach(m=>m.classList.remove("show"));
+}
+
+/* ====================================================
+   메인 이벤트 — 보관함 클릭
+   ==================================================== */
+cabinet.addEventListener("click",()=>{
+  cabinet.classList.add("opened");
+  openModal("modalCabinet");
+  // 일지 핫스팟은 조사 시작 후에만 노출
+  if(state.flags.investigationStarted){
+    cabLog.classList.add("show");
+  } else {
+    cabLog.classList.remove("show");
+  }
+});
+
+/* === 보관함 자물쇠 클릭 === */
+cabLock.addEventListener("click",(e)=>{
+  e.stopPropagation();
+  cabLock.classList.add("checked");
+  collectClue("CLU_00_01");
+  narrate("자물쇠가 — 완전히 잠겨 있지 않다. 한 칸이 비어 있다. 외부 침입 흔적은 없다.", 4800);
+  // 살짝 뒤에 선택지 모달
+  if(!state.flags.investigationStarted){
+    setTimeout(()=>{
+      closeModal("modalCabinet");
+      openModal("modalChoice");
+    }, 4500);
+  }
+});
+
+/* === 빈 거치대 클릭 === */
+emptySlot.addEventListener("click",(e)=>{
+  e.stopPropagation();
+  if(!state.collectedEvidence.includes("CLU_00_01")){
+    narrate("자물쇠부터 확인하라.",2400);
+    return;
+  }
+  narrate("01-3 거치대 — 비어 있다. 한 정이 사라졌다.",3400);
+});
+
+/* === EVT_START 선택지 === */
+function chooseReport(){
+  state.flags.reported = true;
+  saveState();
+  playSound("ending", 0.75);
+  closeModal("modalChoice");
+  $("transition").classList.add("on");
+  $("transMsg").innerHTML =
+    "END_REPORT<br>"+
+    "<span style='font-size:11px;color:#7a8a90;letter-spacing:3px;'>무전기는 연결되었다. 휴가는 사라졌다. 조사는 시작되었지만 — 플레이어의 밤은 거기서 끝났다.</span>";
+  setTimeout(()=>{
+    // 메인 페이지로 복귀
+    window.location.href = "index.html";
+  }, 4500);
+}
+function chooseInvestigate(){
+  state.flags.investigationStarted = true;
+  closeModal("modalChoice");
+  completeQuest("MQ0","MQ1");
+  // 일지 핫스팟 노출 + 문 활성
+  cabLog.classList.add("show");
+  doorB1.classList.remove("locked");
+  doorB1.classList.add("active");
+  saveState();
+  narrate("내일은 휴가다. — 날이 밝기 전에, 혼자 해결한다.", 4400);
+  // 자동으로 보관함 모달 재오픈
+  setTimeout(()=>openModal("modalCabinet"), 800);
+}
+
+/* === 일지 클릭 === */
+cabLog.addEventListener("click",(e)=>{
+  e.stopPropagation();
+  if(!state.flags.investigationStarted){
+    narrate("아직 — 일지를 펼칠 때가 아니다.",2200);
+    return;
+  }
+  state.flags.logExamined = true;
+  collectClue("CLU_01_01");
+  // 일지 모달 열기
+  closeModal("modalCabinet");
+  setTimeout(()=>openModal("modalLog"), 250);
+  // 비상등 핫스팟 활성
+  emergLight.classList.remove("dimmed");
+  emergLight.classList.add("active");
+  saveState();
+});
+
+/* === 비상등 클릭 === */
+emergLight.addEventListener("click",()=>{
+  if(!state.flags.logExamined){
+    narrate("아직 — 비춰 볼 게 없다.",2200);
+    return;
+  }
+  state.flags.lightUsed = true;
+  playSound("light-reveal", 0.7);
+  // 일지 모달 열고 가려진 줄 노출
+  openModal("modalLog");
+  setTimeout(()=>{
+    $("logTbl").classList.add("revealed");
+    $("lightHint").classList.add("done");
+    collectClue("CLU_01_02");
+    narrate("청록 빛 아래 — 글씨가 떠오른다. \"이준철 이병 보관함 접근 / 당직 이종혁\".",5200);
+    completeQuest("SQ01","SQ02");
+    state.dangerLevel = Math.min(5, state.dangerLevel+1);
+    saveState();
+    updateHUD();
+    emergLight.classList.remove("active");
+    emergLight.classList.add("dimmed");
+  }, 700);
+});
+
+/* === 생활관 문 (B1 이동) === */
+doorB1.addEventListener("click",()=>{
+  if(doorB1.classList.contains("locked")){
+    narrate("아직 — 조사가 끝나지 않았다.",2000);
+    return;
+  }
+  playSound("door", 0.7);
+  saveState();
+  $("transition").classList.add("on");
+  $("transMsg").innerHTML =
+    "▌ ENTERING B1<br>"+
+    "<span style='font-size:11px;color:#7a8a90;letter-spacing:3px;'>생활관 · LIVING QUARTERS</span>";
+  setTimeout(()=>{
+    window.location.href = "scene-b1.html";
+  }, 1400);
+});
+
+/* ====================================================
+   수첩
+   ==================================================== */
+function renderNotebook(){
+  const body = $("nbBody");
+  if(state.notebookEntries.length===0){
+    body.innerHTML = '<div class="nb-empty">아직 수집된 단서가 없다.</div>';
+    return;
+  }
+  body.innerHTML = state.notebookEntries.map(e=>`
+    <div class="nb-entry">
+      <div class="id">${e.id} · ${e.zone} · ${e.when}</div>
+      <div class="ttl">${e.title}</div>
+      <div class="body">${e.body}</div>
+    </div>
+  `).join("");
+}
+function toggleNotebook(){ $("notebook").classList.toggle("open"); }
+
+/* ====================================================
+   초기화
+   ==================================================== */
+(function init(){
+  // 진행 상태 복원
+  if(state.flags.investigationStarted){
+    cabLog.classList.add("show");
+    doorB1.classList.remove("locked");
+    doorB1.classList.add("active");
+  }
+  if(state.collectedEvidence.includes("CLU_01_01")){
+    emergLight.classList.remove("dimmed");
+    emergLight.classList.add("active");
+  }
+  if(state.collectedEvidence.includes("CLU_01_02")){
+    emergLight.classList.remove("active");
+    emergLight.classList.add("dimmed");
+    // 다음 방문 시에도 일지가 이미 드러난 상태로 보이도록
+    // (모달은 닫혀있지만 logTbl 가 revealed 상태가 되려면 모달 열릴 때 적용)
+  }
+  updateHUD();
+  renderNotebook();
+
+  // 첫 진입 인사
+  if(!state.flags.investigationStarted){
+    setTimeout(()=>{
+      narrate("00:10 — 보관함 자물쇠가, 잠겨 있지 않다. <b>보관함을 클릭하라.</b>", 5400);
+    }, 600);
+  } else if(state.activeQuest === "MQ1"){
+    narrate("계속한다 — 보관함 일지를 살핀다.",3400);
+  } else if(state.activeQuest === "SQ02"){
+    narrate("SQ01 해결 — 다음은 생활관(B1) 으로.",3600);
+  }
+})();
+
+/* 일지 모달이 열릴 때 — 이미 CLU_01_02 가 수집됐다면 자동 revealed */
+const observer = new MutationObserver(()=>{
+  const m = $("modalLog");
+  if(m.classList.contains("show") && state.collectedEvidence.includes("CLU_01_02")){
+    $("logTbl").classList.add("revealed");
+    $("lightHint").classList.add("done");
+  }
+});
+observer.observe($("modalLog"),{attributes:true,attributeFilter:["class"]});
+
+/* HUD time 분위기 tick */
+let mm=10;
+setInterval(()=>{
+  mm++; if(mm>=60) mm=10;
+  $("hudTime").textContent = `00 : ${String(mm).padStart(2,"0")}`;
+},5000);
+
+console.log("%c[ SCENE B0 ]","color:#b8d4e0;font-weight:bold;");
+console.log("state =",state);
+
+/* ===== END_CAUGHT 전역 watcher ===== */
+function triggerCaughtEnding(){
+  playSound("caught", 0.9);
+  document.body.style.overflow="hidden";
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:9999999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ff2a3a;font-family:\"Nanum Myeongjo\",\"Batang\",serif;text-align:center;padding:40px;opacity:0;transition:opacity 1.2s;";
+  overlay.innerHTML =
+    "<div style=\"font-size:13px;letter-spacing:6px;color:#4a5560;margin-bottom:12px;\">END_CAUGHT</div>" +
+    "<div style=\"font-size:24px;letter-spacing:8px;color:#ff2a3a;text-shadow:0 0 20px #ff2a3a;margin-bottom:30px;\">발 각  실 패</div>" +
+    "<div style=\"font-size:14px;line-height:2;color:#d6e0e6;max-width:600px;letter-spacing:1px;\">소음이 너무 컸다.<br>생활관 불이 켜지고, 아무도 모르게 해결하려던 계획은 무너진다.</div>" +
+    "<div style=\"margin-top:40px;font-size:11px;letter-spacing:4px;color:#4a5560;\">▶ 잠시 후 처음으로 돌아갑니다</div>";
+  document.body.appendChild(overlay);
+  setTimeout(function(){ overlay.style.opacity="1"; }, 50);
+  setTimeout(function(){
+    try{ localStorage.removeItem("mr_game_state"); }catch(e){}
+    window.location.href = "index.html";
+  }, 5500);
+}
+
+</script>
+</body>
+</html>
